@@ -80,7 +80,7 @@
                         <div class="row g-2 align-items-end mb-3 p-2 bg-light rounded border">
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Filter Tanggal</label>
-                                <select class="form-select form-select-sm" id="filterJenisTgl">
+                                <select class="form-select form-select-sm" id="filterJenisTgl" style="height: 34px;">
                                     <option value="tgl_tempo">Tgl. Tempo</option>
                                     <option value="tgl_faktur" selected>Tgl. Faktur</option>
                                     <option value="tgl_pesan">Tgl. Datang</option>
@@ -88,15 +88,15 @@
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Tgl Awal</label>
-                                <input type="date" class="form-control form-control-sm" id="hutangTglAwal">
+                                <input type="date" class="form-control form-control-sm" id="hutangTglAwal" style="height: 34px;">
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Tgl Akhir</label>
-                                <input type="date" class="form-control form-control-sm" id="hutangTglAkhir">
+                                <input type="date" class="form-control form-control-sm" id="hutangTglAkhir" style="height: 34px;">
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Supplier</label>
-                                <select class="form-select form-select-sm" id="hutangSuplier">
+                                <select class="form-select form-select-sm" id="hutangSuplier" style="height: 34px;">
                                     <option value="">-- Semua Supplier --</option>
                                     @foreach ($suplier as $s)
                                         <option value="{{ $s->kode_suplier }}">{{ $s->nama_suplier }}</option>
@@ -105,13 +105,13 @@
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Cari Faktur / SP</label>
-                                <input type="text" class="form-control form-control-sm" id="hutangSearch" placeholder="No. Faktur / SP...">
+                                <input type="text" class="form-control form-control-sm" id="hutangSearch" placeholder="No. Faktur / SP..." style="height: 34px;">
                             </div>
                             <div class="col-md-2 d-flex gap-1">
-                                <button type="button" class="btn btn-primary btn-sm w-100" onclick="loadHutangBelumLunas()">
+                                <button type="button" class="btn btn-primary btn-sm w-100 d-inline-flex align-items-center justify-content-center" style="height: 34px;" onclick="loadHutangBelumLunas()">
                                     <i class="ti ti-filter me-1"></i> Filter
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFilterHutang()" title="Reset Filter">
+                                <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center flex-shrink-0" style="height: 34px; width: 34px;" onclick="resetFilterHutang()" title="Reset Filter">
                                     <i class="ti ti-refresh"></i>
                                 </button>
                             </div>
@@ -146,15 +146,15 @@
                         <div class="row g-2 align-items-end mb-3 p-2 bg-light rounded border">
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Tgl Bayar Awal</label>
-                                <input type="date" class="form-control form-control-sm" id="riwayatTglAwal" value="{{ date('Y-m-01') }}">
+                                <input type="date" class="form-control form-control-sm" id="riwayatTglAwal" value="{{ date('Y-m-01') }}" style="height: 34px;">
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-1">Tgl Bayar Akhir</label>
-                                <input type="date" class="form-control form-control-sm" id="riwayatTglAkhir" value="{{ date('Y-m-d') }}">
+                                <input type="date" class="form-control form-control-sm" id="riwayatTglAkhir" value="{{ date('Y-m-d') }}" style="height: 34px;">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold mb-1">Supplier</label>
-                                <select class="form-select form-select-sm" id="riwayatSuplier">
+                                <select class="form-select form-select-sm" id="riwayatSuplier" style="height: 34px;">
                                     <option value="">-- Semua Supplier --</option>
                                     @foreach ($suplier as $s)
                                         <option value="{{ $s->kode_suplier }}">{{ $s->nama_suplier }}</option>
@@ -163,10 +163,10 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold mb-1">Cari Bukti / Faktur / Petugas</label>
-                                <input type="text" class="form-control form-control-sm" id="riwayatSearch" placeholder="No. Bukti / No. Faktur...">
+                                <input type="text" class="form-control form-control-sm" id="riwayatSearch" placeholder="No. Bukti / No. Faktur..." style="height: 34px;">
                             </div>
                             <div class="col-md-2">
-                                <button type="button" class="btn btn-primary btn-sm w-100" onclick="loadRiwayatBayar()">
+                                <button type="button" class="btn btn-primary btn-sm w-100 d-inline-flex align-items-center justify-content-center" style="height: 34px;" onclick="loadRiwayatBayar()">
                                     <i class="ti ti-search me-1"></i> Tampilkan
                                 </button>
                             </div>
@@ -563,3 +563,4 @@
         }
     </script>
 @endpush
+
