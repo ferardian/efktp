@@ -77,8 +77,12 @@ class PembayaranRanapPerhariController extends Controller
         if (!empty($noRawatList)) {
             $billings = DB::table('billing')
                 ->whereIn('no_rawat', $noRawatList)
-                ->select('no_rawat', 'status', DB::raw('SUM(totalbiaya) as total'))
-                ->groupBy('no_rawat', 'status')
+                ->select(
+                    'no_rawat',
+                    DB::raw("CASE WHEN (status = '' OR status IS NULL) AND no = 'Kamar' THEN 'Kamar' ELSE status END as status"),
+                    DB::raw('SUM(totalbiaya) as total')
+                )
+                ->groupBy('no_rawat', DB::raw("CASE WHEN (status = '' OR status IS NULL) AND no = 'Kamar' THEN 'Kamar' ELSE status END"))
                 ->get();
 
             foreach ($billings as $b) {

@@ -542,7 +542,12 @@ class KasirRanapController extends Controller
 
             // Kamar Inap
             foreach ($kamar_inap as $ki) {
-                $subtotal = $ki->lama > 0 ? ($ki->lama * $ki->trf_kamar) : $ki->ttl_biaya;
+                $lamaKamar = (int) $ki->lama;
+                if ($lamaKamar <= 0 && ($ki->stts_pulang === '-' || empty($ki->tgl_keluar) || $ki->tgl_keluar === '0000-00-00')) {
+                    $lamaKamar = \App\Models\SetJamMinimal::hitungLama($ki->tgl_masuk, $ki->jam_masuk);
+                }
+                $lamaKamar = max(1, $lamaKamar);
+                $subtotal = $ki->trf_kamar > 0 ? ($lamaKamar * $ki->trf_kamar) : $ki->ttl_biaya;
                 $billingRows[] = [
                     'noindex'      => $noIdx++,
                     'no_rawat'     => $no_rawat,
@@ -551,10 +556,10 @@ class KasirRanapController extends Controller
                     'nm_perawatan' => "Sewa Kamar {$ki->kd_kamar}",
                     'pemisah'      => ':',
                     'biaya'        => $ki->trf_kamar,
-                    'jumlah'       => $ki->lama ?: 1,
+                    'jumlah'       => $lamaKamar,
                     'tambahan'     => 0,
                     'totalbiaya'   => $subtotal,
-                    'status'       => 'Kamar Inap',
+                    'status'       => 'Kamar',
                 ];
             }
 
