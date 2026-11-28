@@ -20,8 +20,9 @@ class PembayaranRanapPerhariController extends Controller
 
     public function getData(Request $request): JsonResponse
     {
-        $tglAwal  = $request->filled('tgl_awal') ? Carbon::parse($request->tgl_awal)->format('Y-m-d') : date('Y-m-01');
-        $tglAkhir = $request->filled('tgl_akhir') ? Carbon::parse($request->tgl_akhir)->format('Y-m-d') : date('Y-m-d');
+        $tglAwal    = $request->filled('tgl_awal') ? Carbon::parse($request->tgl_awal)->format('Y-m-d') : date('Y-m-01');
+        $tglAkhir   = $request->filled('tgl_akhir') ? Carbon::parse($request->tgl_akhir)->format('Y-m-d') : date('Y-m-d');
+        $jenisBayar = $request->input('jenis_bayar', 'semua'); // non_piutang | piutang | semua
 
         $query = DB::table('kamar_inap as ki')
             ->join('reg_periksa as rp', 'ki.no_rawat', '=', 'rp.no_rawat')
@@ -32,12 +33,21 @@ class PembayaranRanapPerhariController extends Controller
             ->join('bangsal as b', 'k.kd_bangsal', '=', 'b.kd_bangsal')
             ->where('ki.stts_pulang', '<>', 'Pindah Kamar')
             ->where('ki.stts_pulang', '<>', '-')
-            ->whereBetween('ki.tgl_keluar', [$tglAwal, $tglAkhir])
-            ->whereNotExists(function ($sub) {
+            ->whereBetween('ki.tgl_keluar', [$tglAwal, $tglAkhir]);
+
+        if ($jenisBayar === 'non_piutang') {
+            $query->whereNotExists(function ($sub) {
                 $sub->select(DB::raw(1))
                     ->from('piutang_pasien as pp')
                     ->whereColumn('pp.no_rawat', 'rp.no_rawat');
             });
+        } elseif ($jenisBayar === 'piutang') {
+            $query->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('piutang_pasien as pp')
+                    ->whereColumn('pp.no_rawat', 'rp.no_rawat');
+            });
+        }
 
         if ($request->filled('kd_bangsal')) {
             $query->where('k.kd_bangsal', $request->kd_bangsal);
@@ -237,3 +247,4 @@ class PembayaranRanapPerhariController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 }
+

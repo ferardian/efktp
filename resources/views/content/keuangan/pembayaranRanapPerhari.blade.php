@@ -30,7 +30,7 @@
                         <label class="form-label small fw-semibold mb-1">Tgl Pulang Akhir</label>
                         <input type="date" class="form-control form-control-sm" id="ranapTglAkhir" value="{{ date('Y-m-d') }}" style="height: 34px;">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label small fw-semibold mb-1">Bangsal / Kamar</label>
                         <select class="form-select form-select-sm" id="ranapKdBangsal" style="height: 34px;">
                             <option value="">-- Semua Bangsal --</option>
@@ -39,13 +39,21 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label small fw-semibold mb-1">Cara Bayar / Penjamin</label>
                         <select class="form-select form-select-sm" id="ranapKdPj" style="height: 34px;">
                             <option value="">-- Semua Cara Bayar --</option>
                             @foreach ($penjab as $pj)
                                 <option value="{{ $pj->kd_pj }}">{{ $pj->png_jawab }}</option>
                             @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Jenis Tagihan</label>
+                        <select class="form-select form-select-sm" id="ranapJenisBayar" style="height: 34px;">
+                            <option value="semua" selected>Semua (Tunai + Piutang)</option>
+                            <option value="non_piutang">Tunai / Non-Piutang</option>
+                            <option value="piutang">Piutang / Asuransi</option>
                         </select>
                     </div>
                     <div class="col-md-2 d-flex gap-1">
@@ -149,6 +157,7 @@
                 tgl_akhir: $('#ranapTglAkhir').val(),
                 kd_bangsal: $('#ranapKdBangsal').val(),
                 kd_pj: $('#ranapKdPj').val(),
+                jenis_bayar: $('#ranapJenisBayar').val(),
             }).done((res) => {
                 const rows = res.data || [];
                 const tot  = res.totals || {};
@@ -240,8 +249,10 @@
                 tgl_akhir: $('#ranapTglAkhir').val(),
                 kd_bangsal: $('#ranapKdBangsal').val(),
                 kd_pj: $('#ranapKdPj').val(),
+                jenis_bayar: $('#ranapJenisBayar').val(),
             });
             window.open(`{{ url('/keuangan/pembayaran-ranap-perhari/export-excel') }}?${params.toString()}`, '_blank');
         }
     </script>
 @endpush
+
