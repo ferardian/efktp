@@ -51,8 +51,8 @@
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold mb-1">Jenis Tagihan</label>
                         <select class="form-select form-select-sm" id="ranapJenisBayar" style="height: 34px;">
-                            <option value="semua" selected>Semua (Tunai + Piutang)</option>
-                            <option value="non_piutang">Tunai / Non-Piutang</option>
+                            <option value="non_piutang" selected>Tunai / Non-Piutang</option>
+                            <option value="semua">Semua (Tunai + Piutang)</option>
                             <option value="piutang">Piutang / Asuransi</option>
                         </select>
                     </div>
