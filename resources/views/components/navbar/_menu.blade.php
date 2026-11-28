@@ -166,48 +166,48 @@
                  </svg>
              </span>
             <span class="nav-link-title">
-                 Fasmasi
+                 Farmasi
              </span>
         </a>
         <div class="dropdown-menu" data-bs-popper="static">
             <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
                     <a href="{{ url('farmasi/obat') }}" class="dropdown-item">
-                        Obat & BHP
+                        <i class="ti ti-pill me-1 text-primary"></i> Obat & BHP
                     </a>
                     <a href="{{ url('farmasi/penerimaan') }}" class="dropdown-item {{ Request::is('farmasi/penerimaan') ? 'active' : '' }}">
-                        Penerimaan Obat & BHP
+                        <i class="ti ti-truck me-1 text-success"></i> Penerimaan Obat & BHP
                     </a>
                     <a href="{{ url('farmasi/penjualan') }}" class="dropdown-item {{ Request::is('farmasi/penjualan*') ? 'active' : '' }}">
-                        Penjualan Bebas
+                        <i class="ti ti-shopping-cart me-1 text-info"></i> Penjualan Bebas
                     </a>
                     <a href="{{ url('farmasi/suplier') }}" class="dropdown-item {{ Request::is('farmasi/suplier') ? 'active' : '' }}">
-                        Data Supplier
+                        <i class="ti ti-building-store me-1 text-warning"></i> Data Supplier
                     </a>
                     <a href="{{ url('farmasi/opname') }}" class="dropdown-item {{ Request::is('farmasi/opname') ? 'active' : '' }}">
-                        Stok Opname
+                        <i class="ti ti-clipboard-check me-1 text-teal"></i> Stok Opname
                     </a>
                     <a href="{{ url('farmasi/mutasi') }}" class="dropdown-item {{ Request::is('farmasi/mutasi*') ? 'active' : '' }}">
-                        Mutasi Obat & BHP
+                        <i class="ti ti-arrows-exchange me-1 text-purple"></i> Mutasi Obat & BHP
                     </a>
                     <a href="{{ url('farmasi/set-harga') }}" class="dropdown-item {{ Request::is('farmasi/set-harga*') ? 'active' : '' }}">
-                        Set Harga Obat
+                        <i class="ti ti-tag me-1 text-orange"></i> Set Harga Obat
                     </a>
                     <a href="{{ url('farmasi/racik/template') }}"
                        class="dropdown-item {{ Request::is('template') ? 'active' : '' }}">
-                        Template Racikan
+                        <i class="ti ti-flask me-1 text-indigo"></i> Template Racikan
                     </a>
                     <a href="{{ url('farmasi/resep') }}" class="dropdown-item">
-                        Resep Obat
+                        <i class="ti ti-file-text me-1 text-azure"></i> Resep Obat
                     </a>
                     <a href="{{ url('farmasi/resep/rekap') }}" class="dropdown-item {{ Request::is('farmasi/resep/rekap') ? 'active' : '' }}">
-                        Rekap Resep
+                        <i class="ti ti-list me-1 text-cyan"></i> Rekap Resep
                     </a>
                     <a href="{{ url('farmasi/laporan-penjualan-item') }}" class="dropdown-item {{ Request::is('farmasi/laporan-penjualan-item*') ? 'active' : '' }}">
-                        Laporan Penjualan Obat
+                        <i class="ti ti-chart-bar me-1 text-danger"></i> Laporan Penjualan Obat
                     </a>
                     <a href="{{ url('master/paket-obat') }}" class="dropdown-item">
-                        Paket Obat
+                        <i class="ti ti-package me-1 text-secondary"></i> Paket Obat
                     </a>
                 </div>
             </div>
@@ -233,7 +233,7 @@
                         <i class="ti ti-bed me-1 text-success"></i> Kasir Rawat Inap
                     </a>
                     <a href="{{ url('keuangan/pembayaran-ralan') }}" class="dropdown-item {{ Request::is('keuangan/pembayaran-ralan') ? 'active' : '' }}">
-                        Rekap Pembayaran Rawat Jalan
+                        <i class="ti ti-receipt me-1 text-info"></i> Rekap Pembayaran Rawat Jalan
                     </a>
                     <a href="{{ url('keuangan/hutang-obat') }}" class="dropdown-item {{ Request::is('keuangan/hutang-obat*') ? 'active' : '' }}">
                         <i class="ti ti-file-invoice me-1 text-warning"></i> Hutang &amp; Bayar Faktur Obat
@@ -341,7 +341,7 @@
             <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
                     <a href="{{ route('anjungan.index') }}" target="_blank" class="dropdown-item">
-                        <i class="ti ti-device-touch me-1"></i> Anjungan Mandiri (APM)
+                        <i class="ti ti-hand-click me-1"></i> Anjungan Mandiri (APM)
                     </a>
                     <a href="{{ url('antrean/loket/panggil') }}" class="dropdown-item {{ Request::is('antrean/loket/panggil') ? 'active' : '' }}">
                         <i class="ti ti-speakerphone me-1"></i> Pemanggil Antrean Loket
