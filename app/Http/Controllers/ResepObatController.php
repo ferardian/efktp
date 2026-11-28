@@ -105,6 +105,18 @@ class ResepObatController extends Controller
 		}
 	}
 
+	public function pendingCount()
+	{
+		$count = ResepObat::where('tgl_peresepan', date('Y-m-d'))
+			->where(function ($q) {
+				$q->where('tgl_perawatan', '0000-00-00')
+				  ->orWhereNull('tgl_perawatan');
+			})
+			->count();
+
+		return response()->json(['count' => $count]);
+	}
+
 	public function get(Request $request)
 	{
 		$resepObat = new ResepObat();

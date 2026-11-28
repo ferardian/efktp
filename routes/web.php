@@ -546,6 +546,7 @@ Route::middleware('auth:web,admin')->group(function () {
 
 	// FARMASI
 	Route::get('farmasi/resep', [ResepObatController::class, 'index']);
+	Route::get('farmasi/resep/pending-count', [ResepObatController::class, 'pendingCount']);
 	Route::get('farmasi/resep/rekap', [ResepObatController::class, 'rekapIndex']);
 	Route::get('farmasi/resep/rekap/data', [ResepObatController::class, 'rekapData']);
 	Route::get('farmasi/resep/rekap/pdf', [ResepObatController::class, 'rekapPdf']);

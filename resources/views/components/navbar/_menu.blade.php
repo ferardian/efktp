@@ -165,14 +165,15 @@
                      <path d="M8.5 8.5l7 7"/>
                  </svg>
              </span>
-            <span class="nav-link-title">
+            <span class="nav-link-title d-inline-flex align-items-center gap-1">
                  Farmasi
+                 <span class="badge bg-danger text-white rounded-pill d-none" id="badge-farmasi-resep" style="font-size: 0.65rem; line-height: 1.1;">0</span>
              </span>
         </a>
         <div class="dropdown-menu" data-bs-popper="static">
             <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
-                    <a href="{{ url('farmasi/obat') }}" class="dropdown-item">
+                    <a href="{{ url('farmasi/obat') }}" class="dropdown-item {{ Request::is('farmasi/obat*') ? 'active' : '' }}">
                         <i class="ti ti-pill me-1 text-primary"></i> Obat & BHP
                     </a>
                     <a href="{{ url('farmasi/penerimaan') }}" class="dropdown-item {{ Request::is('farmasi/penerimaan') ? 'active' : '' }}">
@@ -197,8 +198,9 @@
                        class="dropdown-item {{ Request::is('template') ? 'active' : '' }}">
                         <i class="ti ti-flask me-1 text-indigo"></i> Template Racikan
                     </a>
-                    <a href="{{ url('farmasi/resep') }}" class="dropdown-item">
-                        <i class="ti ti-file-text me-1 text-azure"></i> Resep Obat
+                    <a href="{{ url('farmasi/resep') }}" class="dropdown-item d-flex align-items-center justify-content-between {{ Request::is('farmasi/resep') ? 'active' : '' }}">
+                        <span><i class="ti ti-file-text me-1 text-azure"></i> Resep Obat</span>
+                        <span class="badge bg-danger text-white rounded-pill ms-2 d-none" id="badge-resep-masuk" style="font-size: 0.65rem;">0</span>
                     </a>
                     <a href="{{ url('farmasi/resep/rekap') }}" class="dropdown-item {{ Request::is('farmasi/resep/rekap') ? 'active' : '' }}">
                         <i class="ti ti-list me-1 text-cyan"></i> Rekap Resep
@@ -206,7 +208,7 @@
                     <a href="{{ url('farmasi/laporan-penjualan-item') }}" class="dropdown-item {{ Request::is('farmasi/laporan-penjualan-item*') ? 'active' : '' }}">
                         <i class="ti ti-chart-bar me-1 text-danger"></i> Laporan Penjualan Obat
                     </a>
-                    <a href="{{ url('master/paket-obat') }}" class="dropdown-item">
+                    <a href="{{ url('master/paket-obat') }}" class="dropdown-item {{ Request::is('master/paket-obat*') ? 'active' : '' }}">
                         <i class="ti ti-package me-1 text-secondary"></i> Paket Obat
                     </a>
                 </div>
@@ -363,4 +365,23 @@
         </div>
     </li>
 </ul>
+@push('script')
+<script>
+    function refreshBadgeResepMasuk() {
+        $.get('{{ url("farmasi/resep/pending-count") }}').done(function (res) {
+            const count = parseInt(res?.count || 0, 10);
+            const badges = $('#badge-farmasi-resep, #badge-resep-masuk');
+            if (count > 0) {
+                badges.text(count > 99 ? '99+' : count).removeClass('d-none');
+            } else {
+                badges.addClass('d-none').text('0');
+            }
+        });
+    }
+    $(document).ready(function () {
+        refreshBadgeResepMasuk();
+        setInterval(refreshBadgeResepMasuk, 15000);
+    });
+</script>
+@endpush
 @endif
