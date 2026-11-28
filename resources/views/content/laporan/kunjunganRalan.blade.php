@@ -390,23 +390,38 @@
     }
 
     function exportTableToExcel(tableID, filename = '') {
-        let downloadLink;
-        const dataType = 'application/vnd.ms-excel';
         const tableSelect = document.getElementById(tableID);
-        const tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
-        
+        if (!tableSelect) return;
+
         filename = filename ? filename + '.xls' : 'excel_data.xls';
-        downloadLink = document.createElement("a");
+
+        const html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11px; }
+                    th, td { border: 1px solid #000; padding: 5px; vertical-align: top; }
+                    th { background-color: #f1f5f9; font-weight: bold; }
+                </style>
+            </head>
+            <body>
+                ${tableSelect.outerHTML}
+            </body>
+            </html>
+        `;
+
+        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url;
+        downloadLink.download = filename;
         document.body.appendChild(downloadLink);
-        
-        if (navigator.msSaveOrOpenBlob) {
-            const blob = new Blob(['\ufeff' + tableHTML], { type: dataType });
-            navigator.msSaveOrOpenBlob(blob, filename);
-        } else {
-            downloadLink.href = 'data:' + dataType + ', ' + encodeURIComponent('\ufeff' + tableHTML);
-            downloadLink.download = filename;
-            downloadLink.click();
-        }
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 </script>
 @endpush
