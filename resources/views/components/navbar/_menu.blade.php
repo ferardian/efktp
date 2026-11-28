@@ -237,11 +237,11 @@
                     <a href="{{ url('keuangan/pembayaran-ralan') }}" class="dropdown-item {{ Request::is('keuangan/pembayaran-ralan') ? 'active' : '' }}">
                         <i class="ti ti-receipt me-1 text-info"></i> Rekap Pembayaran Rawat Jalan
                     </a>
+                    <a href="{{ url('keuangan/pembayaran-ranap-perhari') }}" class="dropdown-item {{ Request::is('keuangan/pembayaran-ranap-perhari*') ? 'active' : '' }}">
+                        <i class="ti ti-calendar-stats me-1 text-teal"></i> Rekap Pembayaran Ranap Per Hari
+                    </a>
                     <a href="{{ url('keuangan/hutang-obat') }}" class="dropdown-item {{ Request::is('keuangan/hutang-obat*') ? 'active' : '' }}">
                         <i class="ti ti-file-invoice me-1 text-warning"></i> Hutang &amp; Bayar Faktur Obat
-                    </a>
-                    <a href="{{ url('keuangan/pembayaran-ranap-perhari') }}" class="dropdown-item {{ Request::is('keuangan/pembayaran-ranap-perhari*') ? 'active' : '' }}">
-                        <i class="ti ti-calendar-stats me-1 text-teal"></i> Pembayaran Ranap Per Hari
                     </a>
                 </div>
             </div>
