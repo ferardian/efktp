@@ -167,7 +167,7 @@
              </span>
             <span class="nav-link-title d-inline-flex align-items-center gap-1">
                  Farmasi
-                 <span class="badge bg-danger text-white rounded-pill d-none" id="badge-farmasi-resep" style="font-size: 0.65rem; line-height: 1.1;">0</span>
+                 <span class="badge bg-danger text-white rounded-pill d-none" id="badge-farmasi-resep" style="position: static !important; transform: none !important; min-width: 16px; height: 16px; padding: 0 5px; font-size: 9.5px; line-height: 16px; font-weight: 700;">0</span>
              </span>
         </a>
         <div class="dropdown-menu" data-bs-popper="static">
@@ -200,7 +200,7 @@
                     </a>
                     <a href="{{ url('farmasi/resep') }}" class="dropdown-item d-flex align-items-center justify-content-between {{ Request::is('farmasi/resep') ? 'active' : '' }}">
                         <span><i class="ti ti-file-text me-1 text-azure"></i> Resep Obat</span>
-                        <span class="badge bg-danger text-white rounded-pill ms-2 d-none" id="badge-resep-masuk" style="font-size: 0.65rem;">0</span>
+                        <span class="badge bg-danger text-white rounded-pill ms-2 d-none" id="badge-resep-masuk" style="min-width: 16px; height: 16px; padding: 0 5px; font-size: 9.5px; line-height: 16px; font-weight: 700;">0</span>
                     </a>
                     <a href="{{ url('farmasi/resep/rekap') }}" class="dropdown-item {{ Request::is('farmasi/resep/rekap') ? 'active' : '' }}">
                         <i class="ti ti-list me-1 text-cyan"></i> Rekap Resep
