@@ -245,6 +245,11 @@ Route::middleware('auth:web,admin')->group(function () {
         Route::get('/keuangan/hutang-obat/next-bukti', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'getNextNoBukti']);
         Route::post('/keuangan/hutang-obat/bayar', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'store']);
         Route::delete('/keuangan/hutang-obat/hapus', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'destroy']);
+
+        // Rekap Pembayaran Ranap Per Hari
+        Route::get('/keuangan/pembayaran-ranap-perhari', [\App\Http\Controllers\Keuangan\PembayaranRanapPerhariController::class, 'index']);
+        Route::get('/keuangan/pembayaran-ranap-perhari/data', [\App\Http\Controllers\Keuangan\PembayaranRanapPerhariController::class, 'getData']);
+        Route::get('/keuangan/pembayaran-ranap-perhari/export-excel', [\App\Http\Controllers\Keuangan\PembayaranRanapPerhariController::class, 'exportExcel']);
     });
 
     Route::get('/notifikasi/ralan-selesai', [\App\Http\Controllers\NotifikasiRalanController::class, 'getAntreanSelesai']);
