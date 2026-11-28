@@ -235,6 +235,9 @@
                     <a href="{{ url('keuangan/pembayaran-ralan') }}" class="dropdown-item {{ Request::is('keuangan/pembayaran-ralan') ? 'active' : '' }}">
                         Rekap Pembayaran Rawat Jalan
                     </a>
+                    <a href="{{ url('keuangan/hutang-obat') }}" class="dropdown-item {{ Request::is('keuangan/hutang-obat*') ? 'active' : '' }}">
+                        <i class="ti ti-file-invoice me-1 text-warning"></i> Hutang &amp; Bayar Faktur Obat
+                    </a>
                 </div>
             </div>
         </div>

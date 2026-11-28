@@ -237,6 +237,14 @@ Route::middleware('auth:web,admin')->group(function () {
         Route::get('/keuangan/pembayaran-ralan/data', [\App\Http\Controllers\Keuangan\PembayaranRalanController::class, 'getData']);
         Route::get('/keuangan/pembayaran-ralan/export-pdf', [\App\Http\Controllers\Keuangan\PembayaranRalanController::class, 'exportPdf']);
         Route::get('/keuangan/pembayaran-ralan/export-excel', [\App\Http\Controllers\Keuangan\PembayaranRalanController::class, 'exportExcel']);
+
+        // Keuangan Hutang & Pembayaran Faktur Obat
+        Route::get('/keuangan/hutang-obat', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'index']);
+        Route::get('/keuangan/hutang-obat/belum-lunas', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'getHutangBelumLunas']);
+        Route::get('/keuangan/hutang-obat/riwayat', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'getRiwayatBayar']);
+        Route::get('/keuangan/hutang-obat/next-bukti', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'getNextNoBukti']);
+        Route::post('/keuangan/hutang-obat/bayar', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'store']);
+        Route::delete('/keuangan/hutang-obat/hapus', [\App\Http\Controllers\Keuangan\BayarPemesananController::class, 'destroy']);
     });
 
     Route::get('/notifikasi/ralan-selesai', [\App\Http\Controllers\NotifikasiRalanController::class, 'getAntreanSelesai']);

@@ -251,6 +251,7 @@
                                         <th>PPN</th>
                                         <th>Grand Total</th>
                                         <th>Petugas Penerima</th>
+                                        <th>Status</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -1159,6 +1160,14 @@
                     { 
                         data: 'nip',
                         render: (data, type, row) => row.petugas ? `${row.petugas.nama} (${data})` : data
+                    },
+                    {
+                        data: 'status',
+                        render: (data) => {
+                            if (data === 'Sudah Dibayar') return '<span class="badge bg-success-lt text-success">Sudah Dibayar</span>';
+                            if (data === 'Belum Lunas') return '<span class="badge bg-warning-lt text-warning">Belum Lunas</span>';
+                            return '<span class="badge bg-danger-lt text-danger">' + (data || 'Belum Dibayar') + '</span>';
+                        }
                     },
                     {
                         data: null,
