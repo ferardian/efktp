@@ -592,6 +592,7 @@ Route::middleware('auth:web,admin')->group(function () {
 
 		Route::group(['prefix' => 'permintaan'], function () {
 			Route::get('/', [PermintaanLabController::class, 'index']);
+			Route::get('/pending-count', [PermintaanLabController::class, 'pendingCount']);
 			Route::get('/get', [PermintaanLabController::class, 'get']);
 			Route::get('/test', [PermintaanLabController::class, 'createPermintaan']);
 			Route::post('/', [PermintaanLabController::class, 'create']);

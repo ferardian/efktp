@@ -215,6 +215,34 @@
             </div>
         </div>
     </li>
+    <li class="nav-item {{ Request::is('lab*') || Request::is('master/tarif-lab*') ? 'active' : '' }} dropdown">
+        <a class="nav-link dropdown-toggle position-relative" href="javascript:void(0)" data-bs-toggle="dropdown"
+           data-bs-auto-close="outside" role="button" aria-expanded="true">
+             <span class="nav-link-icon d-md-none d-lg-inline-block mt-1">
+                 <i class="ti ti-flask fs-2"></i>
+             </span>
+            <span class="nav-link-title">
+                 Lab
+             </span>
+             <span class="badge bg-danger text-white rounded-pill align-items-center justify-content-center d-none" id="badge-lab-permintaan" style="position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 9px; line-height: 1; font-weight: 700;">0</span>
+        </a>
+        <div class="dropdown-menu" data-bs-popper="static">
+            <div class="dropdown-menu-columns">
+                <div class="dropdown-menu-column">
+                    <a href="{{ url('lab/permintaan') }}" class="dropdown-item d-flex align-items-center justify-content-between {{ Request::is('lab/permintaan*') ? 'active' : '' }}">
+                        <span><i class="ti ti-flask me-1 text-primary"></i> Permintaan Lab PK</span>
+                        <span class="badge bg-danger text-white rounded-pill ms-2 align-items-center justify-content-center d-none" id="badge-lab-masuk" style="min-width: 16px; height: 16px; padding: 0 4px; font-size: 9px; line-height: 1; font-weight: 700;">0</span>
+                    </a>
+                    <a href="{{ url('lab/periksa') }}" class="dropdown-item {{ Request::is('lab/periksa*') ? 'active' : '' }}">
+                        <i class="ti ti-microscope me-1 text-teal"></i> Pemeriksaan PK
+                    </a>
+                    <a href="{{ url('master/tarif-lab') }}" class="dropdown-item {{ Request::is('master/tarif-lab*') ? 'active' : '' }}">
+                        <i class="ti ti-list-details me-1 text-warning"></i> Tarif &amp; Template Lab
+                    </a>
+                </div>
+            </div>
+        </div>
+    </li>
     <li class="nav-item {{ Request::segment(1) == 'keuangan' || Request::segment(1) == 'kasir' ? 'active' : '' }} dropdown">
         <a class="nav-link dropdown-toggle" href="javascript:void(0)" data-bs-toggle="dropdown"
            data-bs-auto-close="outside" role="button" aria-expanded="true">
@@ -384,9 +412,24 @@
             }
         });
     }
+    function refreshBadgeLabMasuk() {
+        $.get('{{ url("lab/permintaan/pending-count") }}').done(function (res) {
+            const count = parseInt(res?.count || 0, 10);
+            const badges = $('#badge-lab-permintaan, #badge-lab-masuk');
+            if (count > 0) {
+                badges.text(count > 99 ? '99+' : count).removeClass('d-none').addClass('d-inline-flex');
+            } else {
+                badges.removeClass('d-inline-flex').addClass('d-none').text('0');
+            }
+        });
+    }
     $(document).ready(function () {
         refreshBadgeResepMasuk();
-        setInterval(refreshBadgeResepMasuk, 15000);
+        refreshBadgeLabMasuk();
+        setInterval(function () {
+            refreshBadgeResepMasuk();
+            refreshBadgeLabMasuk();
+        }, 15000);
     });
 </script>
 @endpush
