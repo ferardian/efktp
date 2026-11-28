@@ -165,10 +165,10 @@
                      <path d="M8.5 8.5l7 7"/>
                  </svg>
              </span>
-            <span class="nav-link-title d-inline-flex align-items-center gap-1">
+            <span class="nav-link-title">
                  Farmasi
-                 <span class="badge bg-danger text-white rounded-pill d-none" id="badge-farmasi-resep" style="position: static !important; transform: none !important; min-width: 16px; height: 16px; padding: 0 5px; font-size: 9.5px; line-height: 16px; font-weight: 700;">0</span>
              </span>
+             <span class="badge bg-danger text-white rounded-pill align-items-center justify-content-center d-none" id="badge-farmasi-resep" style="position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 9px; line-height: 1; font-weight: 700;">0</span>
         </a>
         <div class="dropdown-menu" data-bs-popper="static">
             <div class="dropdown-menu-columns">
@@ -200,7 +200,7 @@
                     </a>
                     <a href="{{ url('farmasi/resep') }}" class="dropdown-item d-flex align-items-center justify-content-between {{ Request::is('farmasi/resep') ? 'active' : '' }}">
                         <span><i class="ti ti-file-text me-1 text-azure"></i> Resep Obat</span>
-                        <span class="badge bg-danger text-white rounded-pill ms-2 d-none" id="badge-resep-masuk" style="min-width: 16px; height: 16px; padding: 0 5px; font-size: 9.5px; line-height: 16px; font-weight: 700;">0</span>
+                        <span class="badge bg-danger text-white rounded-pill ms-2 align-items-center justify-content-center d-none" id="badge-resep-masuk" style="min-width: 16px; height: 16px; padding: 0 4px; font-size: 9px; line-height: 1; font-weight: 700;">0</span>
                     </a>
                     <a href="{{ url('farmasi/resep/rekap') }}" class="dropdown-item {{ Request::is('farmasi/resep/rekap') ? 'active' : '' }}">
                         <i class="ti ti-list me-1 text-cyan"></i> Rekap Resep
@@ -372,9 +372,9 @@
             const count = parseInt(res?.count || 0, 10);
             const badges = $('#badge-farmasi-resep, #badge-resep-masuk');
             if (count > 0) {
-                badges.text(count > 99 ? '99+' : count).removeClass('d-none');
+                badges.text(count > 99 ? '99+' : count).removeClass('d-none').addClass('d-inline-flex');
             } else {
-                badges.addClass('d-none').text('0');
+                badges.removeClass('d-inline-flex').addClass('d-none').text('0');
             }
         });
     }
