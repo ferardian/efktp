@@ -29,7 +29,6 @@ class PermintaanLabController extends Controller
 	function pendingCount(): JsonResponse
 	{
 		$count = $this->permintaan
-			->where('tgl_permintaan', date('Y-m-d'))
 			->where(function ($q) {
 				$q->where('tgl_hasil', '0000-00-00')
 				  ->orWhereNull('tgl_hasil');
