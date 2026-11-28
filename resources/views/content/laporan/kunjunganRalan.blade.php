@@ -329,6 +329,7 @@
                 $('#statPerempuan').text(summary.perempuan);
 
                 const data = res.data || [];
+                window.lastKunjunganData = data;
                 if (data.length === 0) {
                     tbody.html(`
                         <tr>
@@ -389,11 +390,40 @@
             });
     }
 
+    function escapeHtmlExcel(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
     function exportTableToExcel(tableID, filename = '') {
-        const tableSelect = document.getElementById(tableID);
-        if (!tableSelect) return;
+        const data = window.lastKunjunganData || [];
+        if (!data.length) {
+            Swal.fire('Info', 'Tidak ada data untuk di-export', 'info');
+            return;
+        }
 
         filename = filename ? filename + '.xls' : 'excel_data.xls';
+
+        const rowsHtml = data.map(item => `
+            <tr>
+                <td style="text-align:center;">${escapeHtmlExcel(item.no)}</td>
+                <td style="text-align:center;">${escapeHtmlExcel(item.stts_daftar)}</td>
+                <td style="mso-number-format:'\\@';">${escapeHtmlExcel(item.tgl_registrasi)}</td>
+                <td style="mso-number-format:'\\@';">${escapeHtmlExcel(item.no_rkm_medis)}</td>
+                <td style="mso-number-format:'\\@';">${escapeHtmlExcel(item.no_rawat)}</td>
+                <td>${escapeHtmlExcel(item.nm_pasien)}</td>
+                <td style="text-align:center;">${escapeHtmlExcel(item.jk)}</td>
+                <td style="text-align:center;">${escapeHtmlExcel(item.umur)}</td>
+                <td>${escapeHtmlExcel(item.alamat)}</td>
+                <td style="text-align:center;">${escapeHtmlExcel(item.kd_penyakit)}</td>
+                <td>${escapeHtmlExcel(item.nm_penyakit || '-')}</td>
+                <td>${escapeHtmlExcel(item.nm_dokter)}</td>
+                <td>${escapeHtmlExcel(item.nm_poli)}</td>
+                <td>${escapeHtmlExcel(item.png_jawab)}</td>
+            </tr>
+        `).join('');
 
         const html = `
             <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -403,12 +433,32 @@
                 <meta charset="UTF-8">
                 <style>
                     table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11px; }
-                    th, td { border: 1px solid #000; padding: 5px; vertical-align: top; }
+                    th, td { border: 1px solid #000; padding: 5px; white-space: nowrap; }
                     th { background-color: #f1f5f9; font-weight: bold; }
                 </style>
             </head>
             <body>
-                ${tableSelect.outerHTML}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Status</th>
+                            <th>Tgl &amp; Jam Reg</th>
+                            <th>No. RM</th>
+                            <th>No. Rawat</th>
+                            <th>Nama Pasien</th>
+                            <th>JK</th>
+                            <th>Umur</th>
+                            <th>Alamat Lengkap</th>
+                            <th>Kode ICD-10</th>
+                            <th>Diagnosa Utama</th>
+                            <th>Dokter Jaga</th>
+                            <th>Poliklinik</th>
+                            <th>Penjab</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
             </body>
             </html>
         `;
