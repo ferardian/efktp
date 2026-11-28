@@ -32,8 +32,7 @@ class PembayaranRanapPerhariController extends Controller
             ->join('kamar as k', 'ki.kd_kamar', '=', 'k.kd_kamar')
             ->join('bangsal as b', 'k.kd_bangsal', '=', 'b.kd_bangsal')
             ->where('ki.stts_pulang', '<>', 'Pindah Kamar')
-            ->where('ki.stts_pulang', '<>', '-')
-            ->whereBetween('ki.tgl_keluar', [$tglAwal, $tglAkhir]);
+            ->whereBetween(DB::raw("COALESCE(NULLIF(ki.tgl_keluar, '0000-00-00'), ni.tanggal)"), [$tglAwal, $tglAkhir]);
 
         if ($jenisBayar === 'non_piutang') {
             $query->whereNotExists(function ($sub) {
@@ -58,7 +57,7 @@ class PembayaranRanapPerhariController extends Controller
 
         $rows = $query->select(
             'ki.no_rawat',
-            'ki.tgl_keluar',
+            DB::raw("COALESCE(NULLIF(ki.tgl_keluar, '0000-00-00'), ni.tanggal) as tgl_keluar"),
             'ki.stts_pulang',
             'rp.no_rkm_medis',
             'p.nm_pasien',
@@ -67,7 +66,7 @@ class PembayaranRanapPerhariController extends Controller
             'ki.kd_kamar',
             'ni.no_nota'
         )
-            ->orderBy('ki.tgl_keluar')
+            ->orderByRaw("COALESCE(NULLIF(ki.tgl_keluar, '0000-00-00'), ni.tanggal)")
             ->orderBy('ki.no_rawat')
             ->get();
 
