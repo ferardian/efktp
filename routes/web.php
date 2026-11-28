@@ -478,6 +478,7 @@ Route::middleware('auth:web,admin')->group(function () {
 	Route::post('/farmasi/set-harga/store-jenis', [\App\Http\Controllers\SetHargaObatController::class, 'storeJenis']);
 	Route::delete('/farmasi/set-harga/delete-jenis/{kdjns}', [\App\Http\Controllers\SetHargaObatController::class, 'deleteJenis']);
 	Route::get('/farmasi/set-harga/data-barang', [\App\Http\Controllers\SetHargaObatController::class, 'dataBarang']);
+	Route::get('/farmasi/set-harga/data-monitoring-obat', [\App\Http\Controllers\SetHargaObatController::class, 'dataMonitoringObat']);
 	Route::get('/farmasi/set-harga/search-barang', [\App\Http\Controllers\SetHargaObatController::class, 'searchBarang']);
 	Route::post('/farmasi/set-harga/store-barang', [\App\Http\Controllers\SetHargaObatController::class, 'storeBarang']);
 	Route::delete('/farmasi/set-harga/delete-barang/{kode_brng}', [\App\Http\Controllers\SetHargaObatController::class, 'deleteBarang']);
