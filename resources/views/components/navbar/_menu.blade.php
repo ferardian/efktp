@@ -326,7 +326,10 @@
             <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
                     <a href="{{ url('laporan/kunjungan-ralan') }}" class="dropdown-item {{ Request::is('laporan/kunjungan-ralan*') ? 'active' : '' }}">
-                        Kunjungan Rawat Jalan
+                        <i class="ti ti-stethoscope me-1 text-primary"></i> Kunjungan Rawat Jalan
+                    </a>
+                    <a href="{{ url('laporan/kunjungan-ranap') }}" class="dropdown-item {{ Request::is('laporan/kunjungan-ranap*') ? 'active' : '' }}">
+                        <i class="ti ti-bed me-1 text-teal"></i> Kunjungan Rawat Inap
                     </a>
                 </div>
             </div>

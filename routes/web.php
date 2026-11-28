@@ -210,6 +210,8 @@ Route::middleware('auth:web,admin')->group(function () {
     // LAPORAN KUNJUNGAN RAWAT JALAN
     Route::get('/laporan/kunjungan-ralan', [\App\Http\Controllers\Laporan\LaporanKunjunganRalanController::class, 'index']);
     Route::get('/laporan/kunjungan-ralan/data', [\App\Http\Controllers\Laporan\LaporanKunjunganRalanController::class, 'getData']);
+    Route::get('/laporan/kunjungan-ranap', [\App\Http\Controllers\Laporan\LaporanKunjunganRanapController::class, 'index']);
+    Route::get('/laporan/kunjungan-ranap/data', [\App\Http\Controllers\Laporan\LaporanKunjunganRanapController::class, 'getData']);
 
     // PETUGAS MANAGEMENT
     Route::get('/master/petugas', [PetugasController::class, 'index']);
