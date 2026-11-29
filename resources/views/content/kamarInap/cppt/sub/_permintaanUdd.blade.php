@@ -80,12 +80,43 @@
                         </div>
                     </div>
 
-                    <div class="text-end">
-                        <button type="button" class="btn btn-success d-inline-flex align-items-center gap-1" id="btnSimpanUddRanap">
-                            <i class="ti ti-send"></i><span>Kirim Permintaan UDD ke Farmasi</span>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-1" id="btnAddItemUddRanap">
+                            <i class="ti ti-plus"></i><span>Tambah ke Daftar</span>
                         </button>
                     </div>
                 </form>
+
+                <!-- Keranjang Multi-Item Permintaan UDD -->
+                <div class="mt-3 border rounded overflow-hidden" id="boxDraftUddRanap">
+                    <div class="bg-azure-lt px-3 py-2 d-flex justify-content-between align-items-center border-bottom">
+                        <span class="fw-bold small text-azure">
+                            <i class="ti ti-shopping-cart me-1"></i> Daftar Obat yang Akan Dikirim (<span id="lblCountDraftUdd">0</span> item)
+                        </span>
+                        <button type="button" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1" id="btnSimpanUddRanap" disabled>
+                            <i class="ti ti-send"></i><span>Kirim Permintaan UDD ke Farmasi</span>
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" id="tbDraftUddRanap" style="font-size: 11px;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="4%" class="text-center">No</th>
+                                    <th width="28%">Nama Obat / BHP</th>
+                                    <th width="10%" class="text-center">Qty</th>
+                                    <th width="22%">Aturan Pakai</th>
+                                    <th width="30%">Jadwal Jam</th>
+                                    <th width="6%" class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-2 fst-italic">Belum ada item ditambahkan. Pilih obat di atas lalu klik "Tambah ke Daftar".</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -129,6 +160,42 @@
 @push('script')
 <script>
     var selectBarangUdd = $();
+    var uddDraftItems = [];
+
+    function renderDraftUddTable() {
+        const tbody = $('#tbDraftUddRanap tbody');
+        $('#lblCountDraftUdd').text(uddDraftItems.length);
+        $('#btnSimpanUddRanap').prop('disabled', uddDraftItems.length === 0);
+
+        if (uddDraftItems.length === 0) {
+            tbody.html('<tr><td colspan="6" class="text-center text-muted py-2 fst-italic">Belum ada item ditambahkan. Pilih obat di atas lalu klik "Tambah ke Daftar".</td></tr>');
+            return;
+        }
+
+        const html = uddDraftItems.map((item, idx) => {
+            const jamBadges = item.jam_labels.map(j => `<span class="badge bg-blue-lt me-1">${j}</span>`).join('');
+            return `
+                <tr>
+                    <td class="text-center">${idx + 1}</td>
+                    <td><strong>${item.nama_brng}</strong><div class="small text-muted">${item.kode_brng}</div></td>
+                    <td class="text-center fw-bold">${item.jml} <span class="small fw-normal text-muted">${item.satuan}</span></td>
+                    <td>${item.aturan_pakai || '-'}</td>
+                    <td>${jamBadges}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="hapusDraftUddItem(${idx})" title="Hapus dari daftar">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        tbody.html(html);
+    }
+
+    function hapusDraftUddItem(index) {
+        uddDraftItems.splice(index, 1);
+        renderDraftUddTable();
+    }
 
     $(document).ready(function() {
         selectBarangUdd = $('#selectBarangUdd');
@@ -195,43 +262,77 @@
             }
         });
 
-        // Simpan Permintaan UDD
-        $('#btnSimpanUddRanap').on('click', function() {
-            const noRawat = formCpptRanap.find('input[name="no_rawat"]').val();
+        // Tambah item ke daftar keranjang UDD (multi-item dalam 1 no_permintaan)
+        $('#btnAddItemUddRanap').on('click', function() {
+            const selectedData = selectBarangUdd.select2('data')[0];
             const kodeBrng = selectBarangUdd.val();
+            const namaBrng = selectedData?.nama_brng || selectedData?.text || kodeBrng;
+            const satuan = selectedData?.satuan || $('#lblSatuanUdd').text() || '';
             const jml = parseFloat($('#jml_udd').val());
             const aturanPakai = $('#aturan_pakai_udd').val();
-            const kdDokter = formCpptRanap.find('[name="nip"]').val() || '';
 
-            if (!noRawat || noRawat === '-') {
-                return Swal.fire('Perhatian', 'No. Rawat pasien tidak valid', 'warning');
-            }
             if (!kodeBrng) {
                 return Swal.fire('Perhatian', 'Pilih obat terlebih dahulu', 'warning');
             }
             if (!jml || jml <= 0) {
                 return Swal.fire('Perhatian', 'Masukkan jumlah obat dosis 24 jam yang valid', 'warning');
             }
+            if (uddDraftItems.some(x => x.kode_brng === kodeBrng)) {
+                return Swal.fire('Perhatian', 'Obat tersebut sudah ada di daftar pengiriman. Hapus dulu jika ingin mengubah.', 'warning');
+            }
 
-            // Kumpulkan jam
             const jamValues = {};
-            let hasCheckedJam = false;
+            const jamLabels = [];
             $('.check-jam-udd').each(function() {
                 const key = $(this).val();
                 const isChecked = $(this).is(':checked');
                 jamValues[key] = isChecked ? 'true' : 'false';
-                if (isChecked) hasCheckedJam = true;
+                if (isChecked) {
+                    jamLabels.push(key.replace('jam', '') + ':00');
+                }
             });
 
-            if (!hasCheckedJam) {
+            if (jamLabels.length === 0) {
                 return Swal.fire('Perhatian', 'Pilih minimal satu jam pemberian obat pada jadwal 24 jam', 'warning');
             }
 
-            const item = Object.assign({
+            uddDraftItems.push(Object.assign({
                 kode_brng: kodeBrng,
+                nama_brng: namaBrng,
+                satuan: satuan,
                 jml: jml,
-                aturan_pakai: aturanPakai
-            }, jamValues);
+                aturan_pakai: aturanPakai,
+                jam_labels: jamLabels
+            }, jamValues));
+
+            renderDraftUddTable();
+
+            selectBarangUdd.val(null).trigger('change');
+            $('#infoStokObatUdd').addClass('d-none');
+            $('#jml_udd').val('');
+            $('#aturan_pakai_udd').val('');
+            clearPresetJamUdd();
+        });
+
+        // Simpan Permintaan UDD (Multi-Item)
+        $('#btnSimpanUddRanap').on('click', function() {
+            const noRawat = formCpptRanap.find('input[name="no_rawat"]').val();
+            const kdDokter = formCpptRanap.find('[name="nip"]').val() || '';
+
+            if (!noRawat || noRawat === '-') {
+                return Swal.fire('Perhatian', 'No. Rawat pasien tidak valid', 'warning');
+            }
+            if (uddDraftItems.length === 0) {
+                return Swal.fire('Perhatian', 'Tambahkan minimal 1 item obat ke daftar terlebih dahulu', 'warning');
+            }
+
+            const payloadItems = uddDraftItems.map(item => {
+                const copy = Object.assign({}, item);
+                delete copy.nama_brng;
+                delete copy.satuan;
+                delete copy.jam_labels;
+                return copy;
+            });
 
             const btn = $(this);
             btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengirim...');
@@ -240,7 +341,7 @@
                 _token: $('meta[name="csrf-token"]').attr('content') || '{{ csrf_token() }}',
                 no_rawat: noRawat,
                 kd_dokter: kdDokter,
-                items: [item]
+                items: payloadItems
             }).done((res) => {
                 Swal.fire({
                     icon: 'success',
@@ -250,16 +351,13 @@
                     showConfirmButton: false
                 });
 
-                // Reset form
-                selectBarangUdd.val(null).trigger('change');
-                $('#jml_udd').val('');
-                $('#aturan_pakai_udd').val('');
-                clearPresetJamUdd();
+                uddDraftItems = [];
+                renderDraftUddTable();
                 loadPermintaanUddRanap(noRawat);
             }).fail((err) => {
                 alertErrorAjax(err);
             }).always(() => {
-                btn.prop('disabled', false).html('<i class="ti ti-send me-1"></i> Kirim Permintaan UDD ke Farmasi');
+                btn.prop('disabled', uddDraftItems.length === 0).html('<i class="ti ti-send me-1"></i> Kirim Permintaan UDD ke Farmasi');
             });
         });
     });
