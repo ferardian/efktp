@@ -11,6 +11,9 @@
                             <input type="date" id="start_date" class="form-control" value="{{ date('Y-m-d') }}">
                             <input type="date" id="end_date" class="form-control" value="{{ date('Y-m-d') }}">
                             <button class="btn btn-primary" id="btn-filter">Filter</button>
+                            <button type="button" class="btn btn-success text-nowrap" id="btn-sync-all-condition" disabled>
+                                <i class="ti ti-cloud-upload me-1"></i> Sync All
+                            </button>
                         </div>
                     </div>
                     <div class="card-body">
@@ -44,6 +47,8 @@
 @push('script')
     <script>
         $(document).ready(function() {
+            let conditionDataCache = [];
+
             function loadData() {
                 const startDate = $('#start_date').val();
                 const endDate = $('#end_date').val();
@@ -57,8 +62,12 @@
                     },
                     success: function(response) {
                         if (response.status) {
+                            conditionDataCache = response.data || [];
+                            const hasEligible = conditionDataCache.some(item => !!item.id_encounter);
+                            $('#btn-sync-all-condition').prop('disabled', !hasEligible);
+
                             let html = '';
-                            response.data.forEach(item => {
+                            conditionDataCache.forEach(item => {
                                 html += `
                                     <tr>
                                         <td>${item.no_rawat}</td>
@@ -131,6 +140,101 @@
                         btn.prop('disabled', false).html('<i class="fas fa-sync"></i> Sync');
                     }
                 });
+            });
+
+            $('#btn-sync-all-condition').on('click', async function() {
+                const eligible = conditionDataCache.filter(item => !!item.id_encounter);
+                if (!eligible.length) {
+                    Swal.fire('Info', 'Tidak ada data yang memiliki ID Encounter untuk di-sync.', 'info');
+                    return;
+                }
+
+                const belumSync = eligible.filter(item => !item.id_condition);
+
+                const confirmRes = await Swal.fire({
+                    title: 'Sync All Condition?',
+                    html: `
+                        <div class="text-start small">
+                            <p class="mb-2">Siap sync (memiliki ID Encounter): <strong>${eligible.length}</strong> &bull; Belum sync: <strong class="text-warning">${belumSync.length}</strong></p>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkOnlyUnsyncedCond" ${belumSync.length > 0 ? 'checked' : ''}>
+                                <label class="form-check-label" for="chkOnlyUnsyncedCond">
+                                    Hanya sync yang <strong>Belum Sync</strong> (${belumSync.length} data)
+                                </label>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Mulai Sync',
+                    cancelButtonText: 'Batal',
+                    preConfirm: () => {
+                        return document.getElementById('chkOnlyUnsyncedCond')?.checked ?? false;
+                    }
+                });
+
+                if (!confirmRes.isConfirmed) return;
+
+                const onlyUnsynced = confirmRes.value;
+                const targets = onlyUnsynced ? belumSync : eligible;
+
+                if (!targets.length) {
+                    Swal.fire('Info', 'Semua data yang siap sync sudah terkirim ke Satu Sehat.', 'info');
+                    return;
+                }
+
+                let successCount = 0;
+                let failCount = 0;
+                const errors = [];
+
+                Swal.fire({
+                    title: 'Menyinkronkan Condition...',
+                    html: `<div id="syncAllCondText">Memproses 0 / ${targets.length}</div>
+                           <div class="progress mt-2" style="height: 10px;">
+                               <div id="syncAllCondBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%"></div>
+                           </div>`,
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false
+                });
+
+                for (let i = 0; i < targets.length; i++) {
+                    const item = targets[i];
+                    const pct = Math.round(((i + 1) / targets.length) * 100);
+                    $('#syncAllCondText').text(`Memproses ${i + 1} / ${targets.length} (${item.no_rawat} - ${item.kd_penyakit})`);
+                    $('#syncAllCondBar').css('width', `${pct}%`);
+
+                    try {
+                        const res = await $.post('{{ url("satusehat/condition/sync") }}', {
+                            _token: '{{ csrf_token() }}',
+                            no_rawat: item.no_rawat,
+                            kd_penyakit: item.kd_penyakit,
+                            status: item.status_diagnosa
+                        });
+                        if (res && res.status) {
+                            successCount++;
+                        } else {
+                            failCount++;
+                            errors.push(`${item.no_rawat} (${item.kd_penyakit}): ${res?.message || 'Gagal'}`);
+                        }
+                    } catch (err) {
+                        failCount++;
+                        const msg = err?.responseJSON?.message || err?.statusText || 'Error';
+                        errors.push(`${item.no_rawat} (${item.kd_penyakit}): ${msg}`);
+                    }
+                }
+
+                const errHtml = errors.length
+                    ? `<div class="text-start small text-danger mt-2" style="max-height:140px;overflow:auto;">${errors.slice(0, 10).join('<br>')}${errors.length > 10 ? '<br>...' : ''}</div>`
+                    : '';
+
+                await Swal.fire({
+                    title: 'Sync All Selesai',
+                    html: `Berhasil: <strong class="text-success">${successCount}</strong> &bull; Gagal: <strong class="text-danger">${failCount}</strong>${errHtml}`,
+                    icon: failCount === 0 ? 'success' : 'warning'
+                });
+
+                loadData();
             });
         });
     </script>
