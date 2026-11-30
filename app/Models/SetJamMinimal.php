@@ -58,6 +58,15 @@ class SetJamMinimal extends Model
      * @param string|null $jamKeluar Format H:i:s
      * @return int Jumlah hari rawat inap
      */
+    private static function sanitizeTime($jam): string
+    {
+        $jam = trim((string) $jam);
+        if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/', $jam, $m)) {
+            return sprintf('%02d:%02d:%02d', (int) $m[1], (int) $m[2], isset($m[3]) ? (int) $m[3] : 0);
+        }
+        return '00:00:00';
+    }
+
     public static function hitungLama($tglMasuk, $jamMasuk = null, $tglKeluar = null, $jamKeluar = null)
     {
         if (empty($tglMasuk) || $tglMasuk === '0000-00-00') {
@@ -72,15 +81,19 @@ class SetJamMinimal extends Model
             $lamaJam = 24;
         }
 
-        $jamMasuk = (!empty($jamMasuk) && $jamMasuk !== '00:00:00') ? $jamMasuk : '00:00:00';
-        $masuk = Carbon::parse(date('Y-m-d', strtotime($tglMasuk)) . ' ' . $jamMasuk);
+        try {
+            $jamMasuk = self::sanitizeTime($jamMasuk);
+            $masuk = Carbon::parse(date('Y-m-d', strtotime($tglMasuk)) . ' ' . $jamMasuk);
 
-        $isPulang = (!empty($tglKeluar) && $tglKeluar !== '0000-00-00');
-        if ($isPulang) {
-            $jamKeluar = (!empty($jamKeluar) && $jamKeluar !== '00:00:00') ? $jamKeluar : '00:00:00';
-            $keluar = Carbon::parse(date('Y-m-d', strtotime($tglKeluar)) . ' ' . $jamKeluar);
-        } else {
-            $keluar = Carbon::now();
+            $isPulang = (!empty($tglKeluar) && $tglKeluar !== '0000-00-00');
+            if ($isPulang) {
+                $jamKeluar = self::sanitizeTime($jamKeluar);
+                $keluar = Carbon::parse(date('Y-m-d', strtotime($tglKeluar)) . ' ' . $jamKeluar);
+            } else {
+                $keluar = Carbon::now();
+            }
+        } catch (\Throwable $e) {
+            return 0;
         }
 
         if ($keluar->lt($masuk)) {
