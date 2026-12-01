@@ -547,7 +547,8 @@
                                 ${row.aturan_pakai ? `<br><small class="text-muted">${row.aturan_pakai}</small>` : ''}
                             </td>
                             <td>
-                                <span class="badge bg-dark-lt">${row.no_batch || '-'}</span>
+                                <span class="badge bg-dark-lt">${row.lot_number_display || row.no_batch || '-'}</span>
+                                <div class="small text-muted mt-1">ED: ${row.expiration_date ? `<span class="text-dark">${row.expiration_date}</span>` : '<span class="text-danger">-</span>'}</div>
                             </td>
                             <td class="text-center">${encounterBadge}</td>
                             <td class="text-center">${syncBadge}</td>

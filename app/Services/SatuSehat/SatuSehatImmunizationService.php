@@ -280,10 +280,34 @@ class SatuSehatImmunizationService
             ->orderBy('dpo.jam', 'DESC')
             ->get()
             ->map(function ($row) {
-                $row->expiration_date = $this->resolveExpirationDate($row);
+                $row->lot_number_display = $this->resolveBatchNumber($row);
+                $row->expiration_date    = $this->resolveExpirationDate($row);
                 return $row;
             })
             ->toArray();
+    }
+
+    /**
+     * Resolve lotNumber (no_batch) from override -> detail_pemberian_obat.no_batch -> data_batch fallback
+     */
+    protected function resolveBatchNumber($row, array $customOverrides = []): string
+    {
+        if (!empty($customOverrides['lot_number'])) {
+            return trim($customOverrides['lot_number']);
+        }
+        if (!empty($row->no_batch) && trim($row->no_batch) !== '') {
+            return trim($row->no_batch);
+        }
+
+        $fallbackBatch = DB::table('data_batch')
+            ->where('kode_brng', $row->kode_brng)
+            ->where('no_batch', '<>', '')
+            ->whereNotNull('no_batch')
+            ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
+            ->orderByDesc('tgl_beli')
+            ->value('no_batch');
+
+        return !empty($fallbackBatch) ? trim($fallbackBatch) : '-';
     }
 
     /**
@@ -489,20 +513,7 @@ class SatuSehatImmunizationService
         $doseSys  = !empty($row->dose_quantity_system) ? $row->dose_quantity_system : 'http://unitsofmeasure.org';
 
         // Lot Number
-        $lotNumber = !empty($row->no_batch) && trim($row->no_batch) !== '' ? trim($row->no_batch) : '';
-        if (!empty($customOverrides['lot_number'])) {
-            $lotNumber = trim($customOverrides['lot_number']);
-        }
-        if ($lotNumber === '') {
-            $fallbackBatch = DB::table('data_batch')
-                ->where('kode_brng', $row->kode_brng)
-                ->where('no_batch', '<>', '')
-                ->whereNotNull('no_batch')
-                ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
-                ->orderByDesc('tgl_beli')
-                ->value('no_batch');
-            $lotNumber = !empty($fallbackBatch) ? trim($fallbackBatch) : '-';
-        }
+        $lotNumber = $this->resolveBatchNumber($row, $customOverrides);
 
         // Dose Number
         $doseNumber = $this->parseDoseNumber($row->aturan_pakai);
