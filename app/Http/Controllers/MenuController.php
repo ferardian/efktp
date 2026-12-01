@@ -246,7 +246,69 @@ class MenuController extends Controller
                 }
             }
 
-            // Ensure Keuangan parent next to Farmasi (order_num = 5)
+            $existingKunjunganRanap = Menu::where('url', 'laporan/kunjungan-ranap')->first();
+            if (!$existingKunjunganRanap && $laporanParent) {
+                $newKunjunganRanap = Menu::create([
+                    'name'      => 'Kunjungan Rawat Inap',
+                    'url'       => 'laporan/kunjungan-ranap',
+                    'icon'      => '<i class="ti ti-bed me-1 text-teal"></i>',
+                    'parent_id' => $laporanParent->id,
+                    'order_num' => 2,
+                    'target'    => '_self',
+                    'position'  => 'navbar',
+                ]);
+
+                foreach (['admin', 'dokter', 'petugas', 'owner'] as $r) {
+                    MenuRole::firstOrCreate(['menu_id' => $newKunjunganRanap->id, 'role' => $r]);
+                }
+            }
+
+            // Ensure Lab navbar parent right after Farmasi (order_num = 5)
+            $labNavbarParent = Menu::where('name', 'Lab')->whereNull('parent_id')->where('position', 'navbar')->first();
+            if (!$labNavbarParent) {
+                $labNavbarParent = Menu::create([
+                    'name'      => 'Lab',
+                    'url'       => null,
+                    'icon'      => '<i class="ti ti-flask fs-2"></i>',
+                    'parent_id' => null,
+                    'order_num' => 5,
+                    'target'    => '_self',
+                    'position'  => 'navbar',
+                ]);
+                foreach (['admin', 'petugas', 'dokter', 'owner', 'analis'] as $r) {
+                    MenuRole::firstOrCreate(['menu_id' => $labNavbarParent->id, 'role' => $r]);
+                }
+            } else {
+                $labNavbarParent->update(['order_num' => 5]);
+            }
+
+            $labSubmenus = [
+                ['name' => 'Permintaan Lab PK',    'url' => 'lab/permintaan',   'icon' => '<i class="ti ti-flask me-1 text-primary"></i>',       'order_num' => 1],
+                ['name' => 'Pemeriksaan PK',       'url' => 'lab/periksa',      'icon' => '<i class="ti ti-microscope me-1 text-teal"></i>',      'order_num' => 2],
+                ['name' => 'Tarif & Template Lab', 'url' => 'master/tarif-lab', 'icon' => '<i class="ti ti-list-details me-1 text-warning"></i>', 'order_num' => 3],
+            ];
+            foreach ($labSubmenus as $lSub) {
+                $exLabSub = Menu::where('url', $lSub['url'])->where('position', 'navbar')->where('parent_id', $labNavbarParent->id)->first();
+                if (!$exLabSub) {
+                    $exLabSub = Menu::create([
+                        'name'      => $lSub['name'],
+                        'url'       => $lSub['url'],
+                        'icon'      => $lSub['icon'],
+                        'parent_id' => $labNavbarParent->id,
+                        'order_num' => $lSub['order_num'],
+                        'target'    => '_self',
+                        'position'  => 'navbar',
+                    ]);
+                }
+                foreach (['admin', 'petugas', 'dokter', 'owner', 'analis'] as $r) {
+                    MenuRole::firstOrCreate(['menu_id' => $exLabSub->id, 'role' => $r]);
+                }
+            }
+
+            // Fix legacy sidebar Pemeriksaan PK url '#' -> 'lab/periksa'
+            Menu::where('name', 'Pemeriksaan PK')->where('url', '#')->update(['url' => 'lab/periksa']);
+
+            // Ensure Keuangan parent (order_num = 6)
             $keuanganParent = Menu::where('name', 'Keuangan')->whereNull('parent_id')->first();
             if (!$keuanganParent) {
                 $keuanganParent = Menu::create([
@@ -254,7 +316,7 @@ class MenuController extends Controller
                     'url'       => 'keuangan',
                     'icon'      => '<i class="ti ti-report-money fs-2"></i>',
                     'parent_id' => null,
-                    'order_num' => 5,
+                    'order_num' => 6,
                     'target'    => '_self',
                     'position'  => 'navbar',
                 ]);
@@ -263,14 +325,14 @@ class MenuController extends Controller
                     MenuRole::firstOrCreate(['menu_id' => $keuanganParent->id, 'role' => $r]);
                 }
             } else {
-                $keuanganParent->update(['order_num' => 5]);
+                $keuanganParent->update(['order_num' => 6]);
             }
 
-            // Adjust menus after Farmasi (4): Keuangan (5), Pcare (6), KYC (7), Antrean (8), Laporan (9)
-            Menu::where('name', 'Pcare')->whereNull('parent_id')->update(['order_num' => 6]);
-            Menu::where('name', 'KYC')->whereNull('parent_id')->update(['order_num' => 7]);
-            Menu::where('name', 'Antrean')->whereNull('parent_id')->update(['order_num' => 8]);
-            Menu::where('name', 'Laporan')->whereNull('parent_id')->update(['order_num' => 9]);
+            // Adjust menus after Lab (5): Keuangan (6), Pcare (7), KYC (8), Antrean (9), Laporan (10)
+            Menu::where('name', 'Pcare')->whereNull('parent_id')->update(['order_num' => 7]);
+            Menu::where('name', 'KYC')->whereNull('parent_id')->update(['order_num' => 8]);
+            Menu::where('name', 'Antrean')->whereNull('parent_id')->update(['order_num' => 9]);
+            Menu::where('name', 'Laporan')->whereNull('parent_id')->update(['order_num' => 10]);
 
             $existingKasirRalan = Menu::where('url', 'kasir/ralan')->first();
             if (!$existingKasirRalan && $keuanganParent) {
@@ -326,6 +388,30 @@ class MenuController extends Controller
                     'order_num' => 3,
                     'name'      => 'Rekap Pembayaran Rawat Jalan',
                 ]);
+            }
+
+            if ($keuanganParent) {
+                $keuanganExtras = [
+                    ['name' => 'Rekap Pembayaran Ranap Per Hari', 'url' => 'keuangan/pembayaran-ranap-perhari', 'icon' => '<i class="ti ti-calendar-stats me-1 text-teal"></i>', 'order_num' => 4],
+                    ['name' => 'Hutang & Bayar Faktur Obat',     'url' => 'keuangan/hutang-obat',               'icon' => '<i class="ti ti-file-invoice me-1 text-warning"></i>',  'order_num' => 5],
+                ];
+                foreach ($keuanganExtras as $kSub) {
+                    $exKeu = Menu::where('url', $kSub['url'])->where('position', 'navbar')->first();
+                    if (!$exKeu) {
+                        $exKeu = Menu::create([
+                            'name'      => $kSub['name'],
+                            'url'       => $kSub['url'],
+                            'icon'      => $kSub['icon'],
+                            'parent_id' => $keuanganParent->id,
+                            'order_num' => $kSub['order_num'],
+                            'target'    => '_self',
+                            'position'  => 'navbar',
+                        ]);
+                    }
+                    foreach (['admin', 'petugas', 'owner', 'kasir'] as $r) {
+                        MenuRole::firstOrCreate(['menu_id' => $exKeu->id, 'role' => $r]);
+                    }
+                }
             }
 
             // Ensure Master Tarif Lab menu exists
