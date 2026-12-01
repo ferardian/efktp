@@ -671,6 +671,7 @@ Route::middleware('auth:web,admin')->group(function () {
 	// TINDAKAN DOKTER
 	Route::post('pemeriksaan/tindakan-dokter', [\App\Http\Controllers\TindakanDokterController::class, 'create']);
 	Route::get('pemeriksaan/tindakan-dokter/get', [\App\Http\Controllers\TindakanDokterController::class, 'get']);
+	Route::get('pemeriksaan/tindakan-dokter/history', [\App\Http\Controllers\TindakanDokterController::class, 'history']);
 	Route::delete('pemeriksaan/tindakan-dokter/delete', [\App\Http\Controllers\TindakanDokterController::class, 'delete']);
 
 	// TINDAKAN RANAP

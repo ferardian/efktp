@@ -50,27 +50,71 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title h5">Tindakan Dilakukan</h4>
+                        <ul class="nav nav-tabs card-header-tabs" id="tabsTindakanKanan" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="btn-tab-tindakan-kunjungan" data-bs-toggle="tab"
+                                    data-bs-target="#tab-tindakan-kunjungan" type="button" role="tab" aria-selected="true">
+                                    Kunjungan Ini <span class="badge bg-primary-lt ms-1" id="badgeCountTindakanKunjungan">0</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="btn-tab-tindakan-riwayat" data-bs-toggle="tab"
+                                    data-bs-target="#tab-tindakan-riwayat" type="button" role="tab" aria-selected="false">
+                                    Riwayat Tindakan <span class="badge bg-secondary-lt ms-1" id="badgeCountRiwayatTindakan">0</span>
+                                </button>
+                            </li>
+                        </ul>
                     </div>
                     <div class="card-body">
-                        <table class="table table-sm table-bordered" id="tabelTindakanDilakukan">
-                            <thead>
-                                <tr>
-                                    <th></th>
-                                    <th>Tgl. Perawatan</th>
-                                    <th>Jam</th>
-                                    <th>Perawatan</th>
-                                    <th>Dokter</th>
-                                    <th>Biaya</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="tab-tindakan-kunjungan" role="tabpanel">
+                                <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                                    <table class="table table-sm table-bordered" id="tabelTindakanDilakukan">
+                                        <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th>Tgl. Perawatan</th>
+                                                <th>Jam</th>
+                                                <th>Perawatan</th>
+                                                <th>Dokter</th>
+                                                <th>Biaya</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
 
-                            </tbody>
-                        </table>
-                        <button type="button" class="btn btn-danger" onclick="deleteTindakanDokter()">
-                            <i class="ti ti-trash"></i>Hapus
-                        </button>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <button type="button" class="btn btn-danger mt-2" onclick="deleteTindakanDokter()">
+                                    <i class="ti ti-trash"></i>Hapus
+                                </button>
+                            </div>
+                            <div class="tab-pane fade" id="tab-tindakan-riwayat" role="tabpanel">
+                                <div class="input-group input-group-sm mb-2">
+                                    <span class="input-group-text"><i class="ti ti-search"></i></span>
+                                    <input type="text" class="form-control" id="searchRiwayatTindakan"
+                                        placeholder="Cari tindakan, poli, dokter/petugas, atau tanggal...">
+                                </div>
+                                <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                                    <table class="table table-sm table-bordered table-hover" id="tabelRiwayatTindakan">
+                                        <thead class="sticky-top bg-light">
+                                            <tr>
+                                                <th>Tanggal & Kunjungan</th>
+                                                <th>Tindakan</th>
+                                                <th>Pelaksana</th>
+                                                <th class="text-end">Biaya</th>
+                                                <th class="text-center" style="width: 72px;">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted py-3">Belum ada riwayat tindakan</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -112,7 +156,10 @@
             formTindakanDokter.find('#nm_dokter').val(nm_dokter);
             tableTindakanDokter()
             formTindakanDokter.find('#kd_petugas').val(null).trigger('change');
-            getTindakanDilakukan(no_rawat)
+            $('#btn-tab-tindakan-kunjungan').tab('show');
+            $('#searchRiwayatTindakan').val('');
+            getTindakanDilakukan(no_rawat);
+            getRiwayatTindakan(no_rkm_medis, no_rawat);
 
             $('#btnSimpanCppt').addClass('d-none')
             $('#btnCreateHasilUsg').addClass('d-none')
@@ -458,7 +505,9 @@
             }).done((response) => {
                 const tbody = modalCppt.find('#tabelTindakanDilakukan tbody');
                 tbody.empty();
-                response.data.forEach((item, index) => {
+                const items = response.data || [];
+                modalCppt.find('#badgeCountTindakanKunjungan').text(items.length);
+                items.forEach((item, index) => {
                     const row = `<tr>
                         <td><input type="checkbox" class="form-check-input tindakan-hasil" name="kode_tindakan[]" id="tindakan${index}" value="${item.kd_jenis_prw}" data-tgl="${item.tgl_perawatan}" data-jam="${item.jam_rawat}" data-rawat="${item.no_rawat}" data-type="${item.type}"/></td>
                         <td>${splitTanggal(item.tgl_perawatan)}</td>
@@ -471,6 +520,120 @@
                 });
             })
         }
+
+        let riwayatTindakanCache = [];
+
+        function getRiwayatTindakan(no_rkm_medis, exclude_no_rawat) {
+            const tbody = modalCppt.find('#tabelRiwayatTindakan tbody');
+            const badge = modalCppt.find('#badgeCountRiwayatTindakan');
+            if (!no_rkm_medis) {
+                riwayatTindakanCache = [];
+                badge.text('0');
+                tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">Belum ada riwayat tindakan</td></tr>');
+                return;
+            }
+
+            tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">Memuat riwayat tindakan...</td></tr>');
+            $.get(`{{ url('/pemeriksaan/tindakan-dokter/history') }}`, {
+                no_rkm_medis: no_rkm_medis,
+                exclude_no_rawat: exclude_no_rawat
+            }).done((response) => {
+                riwayatTindakanCache = response.data || [];
+                badge.text(riwayatTindakanCache.length);
+                renderRiwayatTindakan(riwayatTindakanCache);
+            }).fail(() => {
+                tbody.html('<tr><td colspan="5" class="text-center text-danger py-3">Gagal memuat riwayat tindakan</td></tr>');
+            });
+        }
+
+        function renderRiwayatTindakan(items) {
+            const tbody = modalCppt.find('#tabelRiwayatTindakan tbody');
+            tbody.empty();
+
+            if (!items.length) {
+                tbody.html('<tr><td colspan="5" class="text-center text-muted py-3">Belum ada riwayat tindakan sebelumnya</td></tr>');
+                return;
+            }
+
+            items.forEach((item) => {
+                const badgeClass = item.type === 'dr' ? 'bg-blue-lt' : (item.type === 'pr' ? 'bg-teal-lt' : 'bg-purple-lt');
+                const safeKode = $('<div>').text(item.kd_jenis_prw || '').html();
+                const safeNama = $('<div>').text(item.nm_perawatan || '-').html();
+                const safePoli = $('<div>').text(item.nm_poli || '-').html();
+                const safePelaksana = $('<div>').text(item.nama_pelaksana || '-').html();
+                const safeNoRawat = $('<div>').text(item.no_rawat || '-').html();
+
+                const row = `<tr>
+                    <td>
+                        <div class="fw-semibold">${splitTanggal(item.tgl_perawatan)} <small class="text-muted">${item.jam_rawat}</small></div>
+                        <small class="text-muted">${safeNoRawat} • ${safePoli}</small>
+                    </td>
+                    <td>
+                        <div>${safeNama}</div>
+                        <small class="text-muted">${safeKode}</small>
+                    </td>
+                    <td>
+                        <span class="badge ${badgeClass}">${item.pelaksana}</span><br/>
+                        <small>${safePelaksana}</small>
+                    </td>
+                    <td class="text-end">${formatCurrency(item.biaya_rawat)}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-ulangi-tindakan" data-kode="${safeKode}" title="Pilih tindakan ini untuk kunjungan sekarang">
+                            <i class="ti ti-plus"></i> Pilih
+                        </button>
+                    </td>
+                </tr>`;
+                tbody.append(row);
+            });
+        }
+
+        $(document).on('input', '#searchRiwayatTindakan', function() {
+            const q = ($(this).val() || '').toLowerCase().trim();
+            if (!q) {
+                renderRiwayatTindakan(riwayatTindakanCache);
+                return;
+            }
+            const filtered = riwayatTindakanCache.filter((item) => {
+                const haystack = [
+                    item.nm_perawatan,
+                    item.kd_jenis_prw,
+                    item.nm_poli,
+                    item.nama_pelaksana,
+                    item.pelaksana,
+                    item.no_rawat,
+                    splitTanggal(item.tgl_perawatan)
+                ].join(' ').toLowerCase();
+                return haystack.includes(q);
+            });
+            renderRiwayatTindakan(filtered);
+        });
+
+        $(document).on('click', '.btn-ulangi-tindakan', function() {
+            const kode = $(this).data('kode');
+            if (!kode) return;
+
+            if (selectedRows.includes(kode)) {
+                showToast('Tindakan sudah dipilih di tabel kiri');
+                return;
+            }
+
+            $.get(`{{ url('/jenis-perawatan/table') }}`, {
+                'search[value]': kode,
+                status: '1',
+                start: 0,
+                length: 10
+            }).done((res) => {
+                const match = (res.data || []).find(d => d.kd_jenis_prw === kode);
+                if (!match) {
+                    showToast('Tindakan tidak ditemukan atau tidak aktif di daftar tarif', 'warning');
+                    return;
+                }
+                selectedRows.push(kode);
+                selectedDataCache[kode] = match;
+                $('#tabelTindakanDokter').DataTable().page(0).draw(false);
+                showToast(`Tindakan ${match.nm_perawatan} ditambahkan ke pilihan`);
+            });
+        });
 
         function deleteTindakanDokter() {
             const no_rawat = formTindakanDokter.find('#no_rawat').val();
