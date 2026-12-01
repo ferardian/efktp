@@ -122,7 +122,7 @@ class MenuSeeder extends Seeder
 
             // submenus under Laboratorium (parent_id = 25)
             ['id' => 27, 'name' => 'Permintaan Lab PK', 'url' => '/lab/permintaan', 'icon' => null, 'parent_id' => 25, 'order_num' => 1, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'dokter', 'owner']],
-            ['id' => 28, 'name' => 'Pemeriksaan PK', 'url' => '#', 'icon' => null, 'parent_id' => 25, 'order_num' => 2, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'dokter', 'owner']],
+            ['id' => 28, 'name' => 'Pemeriksaan PK', 'url' => 'lab/periksa', 'icon' => null, 'parent_id' => 25, 'order_num' => 2, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'dokter', 'owner']],
 
             // submenus under SATU SEHAT (parent_id = 22)
             ['id' => 29, 'name' => 'Get Pasien', 'url' => 'satusehat/pasien', 'icon' => null, 'parent_id' => 22, 'order_num' => 1, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner']],
@@ -138,6 +138,7 @@ class MenuSeeder extends Seeder
             ['id' => 63, 'name' => 'Medication Dispense', 'url' => 'satusehat/medication-dispense', 'icon' => null, 'parent_id' => 22, 'order_num' => 11, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter', 'apoteker']],
             ['id' => 64, 'name' => 'Procedure', 'url' => 'satusehat/procedure', 'icon' => null, 'parent_id' => 22, 'order_num' => 12, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter']],
             ['id' => 65, 'name' => 'Imunisasi', 'url' => 'satusehat/immunization', 'icon' => null, 'parent_id' => 22, 'order_num' => 13, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter']],
+            ['id' => 68, 'name' => 'Mapping Vaksin', 'url' => 'satusehat/mapping/vaksin', 'icon' => null, 'parent_id' => 22, 'order_num' => 14, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter', 'apoteker']],
             ['id' => 66, 'name' => 'Alergi (AllergyIntolerance)', 'url' => 'satusehat/allergy', 'icon' => null, 'parent_id' => 22, 'order_num' => 14, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter']],
             ['id' => 67, 'name' => 'Episode Perawatan', 'url' => 'satusehat/episode-of-care', 'icon' => null, 'parent_id' => 22, 'order_num' => 15, 'target' => '_self', 'position' => 'sidebar', 'roles' => ['admin', 'petugas', 'owner', 'dokter']],
 

@@ -589,6 +589,27 @@ class MenuController extends Controller
                     }
                 }
 
+                // Ensure Mapping Vaksin menu exists
+                $existingMapVaksin = Menu::where('url', 'satusehat/mapping/vaksin')->first();
+                if (!$existingMapVaksin) {
+                    $newMapVaksin = Menu::create([
+                        'name'      => 'Mapping Vaksin',
+                        'url'       => 'satusehat/mapping/vaksin',
+                        'icon'      => null,
+                        'parent_id' => $satusehatParent->id,
+                        'order_num' => 14,
+                        'target'    => '_self',
+                        'position'  => 'sidebar',
+                    ]);
+                    foreach (['admin', 'petugas', 'owner', 'dokter', 'apoteker'] as $r) {
+                        MenuRole::firstOrCreate(['menu_id' => $newMapVaksin->id, 'role' => $r]);
+                    }
+                } else {
+                    foreach (['admin', 'petugas', 'owner', 'dokter', 'apoteker'] as $r) {
+                        MenuRole::firstOrCreate(['menu_id' => $existingMapVaksin->id, 'role' => $r]);
+                    }
+                }
+
                 // Ensure Allergy menu exists
                 $existingAllergy = Menu::where('url', 'satusehat/allergy')->first();
                 if (!$existingAllergy) {
