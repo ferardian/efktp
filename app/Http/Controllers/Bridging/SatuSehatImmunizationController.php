@@ -234,8 +234,6 @@ class SatuSehatImmunizationController extends Controller
                 'dose_quantity_code'   => trim($request->dose_quantity_code),
                 'dose_quantity_system' => trim($request->dose_quantity_system ?: 'http://unitsofmeasure.org'),
                 'dose_quantity_unit'   => trim($request->dose_quantity_unit),
-                'updated_at'           => now(),
-                'created_at'           => now(),
             ]
         );
 
