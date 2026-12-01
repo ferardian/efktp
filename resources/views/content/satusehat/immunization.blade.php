@@ -17,6 +17,9 @@
                     </div>
                 </div>
                 <div class="col-auto d-flex gap-2">
+                    <a href="{{ route('satusehat.mapping.vaksin.index') }}" class="btn btn-outline-teal btn-sm">
+                        <i class="ti ti-vaccine me-1"></i> Mapping Vaksin
+                    </a>
                     <button type="button" class="btn btn-primary btn-sm" id="btnSyncBatch">
                         <i class="ti ti-cloud-upload me-1"></i> Sinkronisasi Massal (Batch)
                     </button>

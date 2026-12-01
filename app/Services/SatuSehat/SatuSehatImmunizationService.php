@@ -233,6 +233,7 @@ class SatuSehatImmunizationService
                 'dpo.jml',
                 'dpo.status AS status_rawat',
                 'db.nama_brng',
+                'db.expire AS barang_expire',
                 'mv.vaksin_code',
                 'mv.vaksin_system',
                 'mv.vaksin_display',
@@ -278,7 +279,57 @@ class SatuSehatImmunizationService
         return $builder->orderBy('dpo.tgl_perawatan', 'DESC')
             ->orderBy('dpo.jam', 'DESC')
             ->get()
+            ->map(function ($row) {
+                $row->expiration_date = $this->resolveExpirationDate($row);
+                return $row;
+            })
             ->toArray();
+    }
+
+    /**
+     * Resolve expirationDate (YYYY-MM-DD) from override -> data_batch -> detailpesan -> databarang.expire
+     */
+    protected function resolveExpirationDate($row, array $customOverrides = []): ?string
+    {
+        $isValidDate = function ($dt): bool {
+            if (empty($dt)) return false;
+            $str = substr(trim((string) $dt), 0, 10);
+            return $str !== '0000-00-00' && $str !== '1900-01-01' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $str);
+        };
+
+        if (!empty($customOverrides['expiration_date']) && $isValidDate($customOverrides['expiration_date'])) {
+            return substr(trim($customOverrides['expiration_date']), 0, 10);
+        }
+
+        if (!empty($row->no_batch) || !empty($row->no_faktur)) {
+            $batchQuery = DB::table('data_batch')->where('kode_brng', $row->kode_brng);
+            if (!empty($row->no_batch)) {
+                $batchQuery->where('no_batch', $row->no_batch);
+            }
+            if (!empty($row->no_faktur)) {
+                $batchQuery->where('no_faktur', $row->no_faktur);
+            }
+            $tglExp = $batchQuery->value('tgl_kadaluarsa');
+            if ($isValidDate($tglExp)) {
+                return substr(trim($tglExp), 0, 10);
+            }
+        }
+
+        if (!empty($row->no_faktur)) {
+            $tglPesanExp = DB::table('detailpesan')
+                ->where('no_faktur', $row->no_faktur)
+                ->where('kode_brng', $row->kode_brng)
+                ->value('kadaluarsa');
+            if ($isValidDate($tglPesanExp)) {
+                return substr(trim($tglPesanExp), 0, 10);
+            }
+        }
+
+        if (isset($row->barang_expire) && $isValidDate($row->barang_expire)) {
+            return substr(trim($row->barang_expire), 0, 10);
+        }
+
+        return null;
     }
 
     /**
@@ -327,6 +378,7 @@ class SatuSehatImmunizationService
                 'dpo.jml',
                 'dpo.status AS status_rawat',
                 'db.nama_brng',
+                'db.expire AS barang_expire',
                 'mv.vaksin_code',
                 'mv.vaksin_system',
                 'mv.vaksin_display',
@@ -381,10 +433,26 @@ class SatuSehatImmunizationService
             return ['success' => false, 'message' => "IHS Dokter tidak ditemukan untuk NIK {$row->ktp_dokter}."];
         }
 
-        // Vaccine Coding (KFA / CVX)
+        // Vaccine Coding (KFA wajib kode 93xxxxxx)
+        if (empty($row->vaksin_code)) {
+            return [
+                'success' => false,
+                'message' => "Vaksin {$row->nama_brng} ({$row->kode_brng}) belum dimapping ke kode KFA (93xxxxxx). Silakan atur di menu Mapping Vaksin."
+            ];
+        }
+
         $system  = !empty($row->vaksin_system) ? $row->vaksin_system : 'http://sys-ids.kemkes.go.id/kfa';
-        $code    = !empty($row->vaksin_code) ? trim($row->vaksin_code) : 'VG45';
+        $code    = trim($row->vaksin_code);
         $display = !empty($row->vaksin_display) ? $row->vaksin_display : $row->nama_brng;
+
+        // Expiration Date (wajib di SATU SEHAT Rule 10307)
+        $expirationDate = $this->resolveExpirationDate($row, $customOverrides);
+        if (empty($expirationDate)) {
+            return [
+                'success' => false,
+                'message' => "Tanggal kadaluarsa (expirationDate) vaksin {$row->nama_brng} belum tersedia di data batch / faktur / master obat."
+            ];
+        }
 
         // Route Coding
         $routeCode    = !empty($row->route_code) ? trim($row->route_code) : 'inj.intramuscular';
@@ -414,7 +482,6 @@ class SatuSehatImmunizationService
         $reasonDisplay = $customOverrides['reason_display'] ?? 'Imunisasi Program Rutin Dasar';
 
         $occurrenceTime = Carbon::parse("{$row->tgl_perawatan} {$row->jam}")->format('Y-m-d\TH:i:sP');
-        $recordedDate   = Carbon::parse($row->tgl_perawatan)->format('Y-m-d');
 
         $payload = [
             'resourceType' => 'Immunization',
@@ -436,9 +503,10 @@ class SatuSehatImmunizationService
                 'reference' => "Encounter/{$row->id_encounter}",
             ],
             'occurrenceDateTime' => $occurrenceTime,
-            'recorded'           => $recordedDate,
+            'recorded'           => $occurrenceTime,
             'primarySource'      => true,
             'lotNumber'          => $lotNumber,
+            'expirationDate'     => $expirationDate,
             'route' => [
                 'coding' => [
                     [

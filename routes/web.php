@@ -769,6 +769,10 @@ Route::middleware('auth:web,admin')->group(function () {
 	Route::get('satusehat/immunization/data', [Bridging\SatuSehatImmunizationController::class, 'getImmunizationData'])->name('satusehat.immunization.data');
 	Route::post('satusehat/immunization/sync', [Bridging\SatuSehatImmunizationController::class, 'syncImmunization'])->name('satusehat.immunization.sync');
 	Route::post('satusehat/immunization/sync-batch', [Bridging\SatuSehatImmunizationController::class, 'syncBatchImmunization'])->name('satusehat.immunization.sync-batch');
+	Route::get('satusehat/mapping/vaksin', [Bridging\SatuSehatImmunizationController::class, 'mappingVaksinIndex'])->name('satusehat.mapping.vaksin.index');
+	Route::get('satusehat/mapping/vaksin/data', [Bridging\SatuSehatImmunizationController::class, 'getMappingVaksinData'])->name('satusehat.mapping.vaksin.data');
+	Route::post('satusehat/mapping/vaksin', [Bridging\SatuSehatImmunizationController::class, 'saveMappingVaksin'])->name('satusehat.mapping.vaksin.save');
+	Route::delete('satusehat/mapping/vaksin/{kode_brng}', [Bridging\SatuSehatImmunizationController::class, 'deleteMappingVaksin'])->name('satusehat.mapping.vaksin.delete');
 
 	// SatuSehat AllergyIntolerance (Alergi Pasien)
 	Route::get('satusehat/allergy', [Bridging\SatuSehatAllergyController::class, 'allergyIndex'])->name('satusehat.allergy.index');

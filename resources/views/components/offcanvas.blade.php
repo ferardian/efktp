@@ -223,6 +223,9 @@
                                 <a class="dropdown-item {{ Request::is('satusehat/immunization*') ? 'active' : '' }}" href="{{ url('satusehat/immunization') }}">
                                     Imunisasi
                                 </a>
+                                <a class="dropdown-item {{ Request::is('satusehat/mapping/vaksin*') ? 'active' : '' }}" href="{{ url('satusehat/mapping/vaksin') }}">
+                                    Mapping Vaksin
+                                </a>
                                 <a class="dropdown-item {{ Request::is('satusehat/allergy*') ? 'active' : '' }}" href="{{ url('satusehat/allergy') }}">
                                     Alergi (AllergyIntolerance)
                                 </a>
