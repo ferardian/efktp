@@ -353,14 +353,25 @@ class SatuSehatImmunizationService
         }
 
         // Fallback jika detail_pemberian_obat tidak menyimpan no_batch / no_faktur
+        $minDate = !empty($row->tgl_perawatan) ? substr((string) $row->tgl_perawatan, 0, 10) : '2000-01-01';
         $latestBatchExp = DB::table('data_batch')
             ->where('kode_brng', $row->kode_brng)
-            ->where('tgl_kadaluarsa', '>=', '2000-01-01')
+            ->where('tgl_kadaluarsa', '>=', $minDate)
             ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
             ->orderByDesc('tgl_beli')
             ->value('tgl_kadaluarsa');
         if ($isValidDate($latestBatchExp)) {
             return substr(trim($latestBatchExp), 0, 10);
+        }
+
+        $anyBatchExp = DB::table('data_batch')
+            ->where('kode_brng', $row->kode_brng)
+            ->where('tgl_kadaluarsa', '>=', '2000-01-01')
+            ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
+            ->orderByDesc('tgl_beli')
+            ->value('tgl_kadaluarsa');
+        if ($isValidDate($anyBatchExp)) {
+            return substr(trim($anyBatchExp), 0, 10);
         }
 
         $latestPesanExp = DB::table('detailpesan')
@@ -492,12 +503,19 @@ class SatuSehatImmunizationService
         $code    = trim($row->vaksin_code);
         $display = !empty($row->vaksin_display) ? $row->vaksin_display : $row->nama_brng;
 
-        // Expiration Date (wajib di SATU SEHAT Rule 10307)
+        // Expiration Date (wajib di SATU SEHAT Rule 10307, dan tidak boleh sebelum occurrenceDate)
         $expirationDate = $this->resolveExpirationDate($row, $customOverrides);
         if (empty($expirationDate)) {
             return [
                 'success' => false,
                 'message' => "Tanggal kadaluarsa (expirationDate) vaksin {$row->nama_brng} belum tersedia di data batch / faktur / master obat."
+            ];
+        }
+        $occurrenceDateOnly = substr((string) $row->tgl_perawatan, 0, 10);
+        if ($expirationDate < $occurrenceDateOnly) {
+            return [
+                'success' => false,
+                'message' => "Tanggal kadaluarsa vaksin {$row->nama_brng} ({$expirationDate}) lebih kecil dari tanggal pemberian ({$occurrenceDateOnly}) — ditolak SATU SEHAT (Rule 10307). Silakan perbaiki tanggal ED di data_batch / master barang."
             ];
         }
 
@@ -642,9 +660,19 @@ class SatuSehatImmunizationService
         }
 
         $errMsg = 'Gagal sinkronisasi ke SATU SEHAT';
-        if (isset($res['data']['issue'][0]['diagnostics'])) {
-            $errMsg = $res['data']['issue'][0]['diagnostics'];
-        } elseif (isset($res['message'])) {
+        if (!empty($res['data']['issue']) && is_array($res['data']['issue'])) {
+            $issues = [];
+            foreach ($res['data']['issue'] as $issue) {
+                $msg = $issue['diagnostics'] ?? $issue['details']['text'] ?? null;
+                if (!empty($msg)) {
+                    $expr = !empty($issue['expression']) ? ' [' . implode(', ', (array) $issue['expression']) . ']' : '';
+                    $issues[] = $msg . $expr;
+                }
+            }
+            if (!empty($issues)) {
+                $errMsg = implode('; ', $issues);
+            }
+        } elseif (!empty($res['message'])) {
             $errMsg = $res['message'];
         }
 
