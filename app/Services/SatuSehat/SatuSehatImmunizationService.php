@@ -294,7 +294,10 @@ class SatuSehatImmunizationService
         $isValidDate = function ($dt): bool {
             if (empty($dt)) return false;
             $str = substr(trim((string) $dt), 0, 10);
-            return $str !== '0000-00-00' && $str !== '1900-01-01' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $str);
+            if (!preg_match('/^(\d{4})-\d{2}-\d{2}$/', $str, $m)) {
+                return false;
+            }
+            return (int) $m[1] >= 2000;
         };
 
         if (!empty($customOverrides['expiration_date']) && $isValidDate($customOverrides['expiration_date'])) {
@@ -323,6 +326,26 @@ class SatuSehatImmunizationService
             if ($isValidDate($tglPesanExp)) {
                 return substr(trim($tglPesanExp), 0, 10);
             }
+        }
+
+        // Fallback jika detail_pemberian_obat tidak menyimpan no_batch / no_faktur
+        $latestBatchExp = DB::table('data_batch')
+            ->where('kode_brng', $row->kode_brng)
+            ->where('tgl_kadaluarsa', '>=', '2000-01-01')
+            ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
+            ->orderByDesc('tgl_beli')
+            ->value('tgl_kadaluarsa');
+        if ($isValidDate($latestBatchExp)) {
+            return substr(trim($latestBatchExp), 0, 10);
+        }
+
+        $latestPesanExp = DB::table('detailpesan')
+            ->where('kode_brng', $row->kode_brng)
+            ->where('kadaluarsa', '>=', '2000-01-01')
+            ->orderByDesc('kadaluarsa')
+            ->value('kadaluarsa');
+        if ($isValidDate($latestPesanExp)) {
+            return substr(trim($latestPesanExp), 0, 10);
         }
 
         if (isset($row->barang_expire) && $isValidDate($row->barang_expire)) {
@@ -466,9 +489,19 @@ class SatuSehatImmunizationService
         $doseSys  = !empty($row->dose_quantity_system) ? $row->dose_quantity_system : 'http://unitsofmeasure.org';
 
         // Lot Number
-        $lotNumber = !empty($row->no_batch) && trim($row->no_batch) !== '' ? trim($row->no_batch) : '-';
+        $lotNumber = !empty($row->no_batch) && trim($row->no_batch) !== '' ? trim($row->no_batch) : '';
         if (!empty($customOverrides['lot_number'])) {
             $lotNumber = trim($customOverrides['lot_number']);
+        }
+        if ($lotNumber === '') {
+            $fallbackBatch = DB::table('data_batch')
+                ->where('kode_brng', $row->kode_brng)
+                ->where('no_batch', '<>', '')
+                ->whereNotNull('no_batch')
+                ->orderByRaw('CASE WHEN sisa > 0 THEN 0 ELSE 1 END')
+                ->orderByDesc('tgl_beli')
+                ->value('no_batch');
+            $lotNumber = !empty($fallbackBatch) ? trim($fallbackBatch) : '-';
         }
 
         // Dose Number
