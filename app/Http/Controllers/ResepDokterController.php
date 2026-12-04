@@ -21,12 +21,16 @@ class ResepDokterController extends Controller
 
     public function masterAturanPakai(Request $request)
     {
-        $keyword = $request->keyword;
-        $aturan = DB::table('master_aturan_pakai')
-            ->where('aturan', 'like', "%$keyword%")
-            ->limit(50)
-            ->get();
-        return response()->json($aturan);
+        $keyword = trim((string) $request->keyword);
+        $query = DB::table('master_aturan_pakai')->orderBy('aturan');
+
+        if ($keyword !== '') {
+            $query->where('aturan', 'like', "%{$keyword}%")->limit(50);
+        } else {
+            $query->limit(500);
+        }
+
+        return response()->json($query->get());
     }
 
     public function storeAturanPakai(Request $request)

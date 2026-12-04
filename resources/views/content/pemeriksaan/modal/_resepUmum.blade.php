@@ -17,10 +17,42 @@
     </table>
     <button type="button" class="btn btn-sm btn-primary d-none" id="btnTambahObat">Tambah Obat</button>
     <button type="button" class="btn btn-sm btn-success d-none" id="btnSimpanResep">Simpan</button>
+    <datalist id="listAturanPakai"></datalist>
 </div>
 @push('script')
     <script>
-        var bodyResepUmum = $('#tabelResepUmum').find('tbody')
+        var bodyResepUmum = $('#tabelResepUmum').find('tbody');
+        let masterAturanLoaded = false;
+        let masterAturanSet = new Set();
+
+        function loadMasterAturanPakai() {
+            if (masterAturanLoaded) return;
+            masterAturanLoaded = true;
+            $.get(`{{ url('/resep/dokter/aturan-pakai') }}`).done((data) => {
+                const datalist = $('#listAturanPakai');
+                datalist.empty();
+                masterAturanSet.clear();
+                (data || []).forEach((item) => {
+                    if (item.aturan && !masterAturanSet.has(item.aturan)) {
+                        masterAturanSet.add(item.aturan);
+                        datalist.append($('<option>').attr('value', item.aturan));
+                    }
+                });
+            }).fail(() => {
+                masterAturanLoaded = false;
+            });
+        }
+
+        function appendMasterAturanPakai(aturan) {
+            const val = (aturan || '').trim();
+            if (!val || masterAturanSet.has(val)) return;
+            masterAturanSet.add(val);
+            $('#listAturanPakai').append($('<option>').attr('value', val));
+        }
+
+        $(document).ready(function() {
+            loadMasterAturanPakai();
+        });
 
         function getResepDokter(no_resep) {
             const resepDokter = $.get(`{{ url('/resep/dokter/get') }}`, {
@@ -125,7 +157,7 @@
                     <input type="hidden" class="input-kd-obat" name="kode_brng[]" id="kdObatVal_${uid}"/>
                     <input type="number" step="any" min="0.01" class="form-control input-jml-obat text-end" name="jumlah[]" id="jmlObat_${uid}" value="1"/>
                 </td>
-                <td><select class="form-control form-control-sm select-aturan-pakai" name="aturan_pakai[]" id="aturan_${uid}" style="width:100%"></select></td>
+                <td><input type="text" class="form-control form-control-sm input-aturan-pakai" name="aturan_pakai[]" id="aturan_${uid}" list="listAturanPakai" autocomplete="off" placeholder="Ketik aturan pakai..."></td>
                 <td class="text-end col-subtotal"></td>
                 <td>
                     <div class="d-flex gap-1 justify-content-center">
@@ -148,7 +180,7 @@
             const colHarga = newRow.find('.col-harga');
             const inputJml = newRow.find('.input-jml-obat');
             const colSubtotal = newRow.find('.col-subtotal');
-            const selectAturan = newRow.find('.select-aturan-pakai');
+            loadMasterAturanPakai();
 
             // Inisialisasi Select2 pencarian obat
             selectDataBarang(selectObat, modalActive).on('select2:select', (e) => {
@@ -161,38 +193,6 @@
                 }
                 const qty = parseFloat(inputJml.val()) || 1;
                 colSubtotal.text(formatCurrency(harga * qty));
-            });
-
-            // Inisialisasi Select2 aturan pakai
-            selectAturan.select2({
-                dropdownParent: modalActive,
-                tags: true,
-                ajax: {
-                    url: `{{ url('/resep/dokter/aturan-pakai') }}`,
-                    dataType: 'json',
-                    delay: 250,
-                    data: function(params) {
-                        return { keyword: params.term };
-                    },
-                    processResults: function(data) {
-                        return {
-                            results: data.map(item => ({
-                                id: item.aturan,
-                                text: item.aturan
-                            }))
-                        };
-                    },
-                    cache: true
-                },
-                placeholder: 'Ketik Aturan Pakai'
-            }).on('select2:select', function(e) {
-                const aturan = e.params.data.id;
-                if (aturan) {
-                    $.post(`{{ url('/resep/dokter/aturan-pakai') }}`, {
-                        _token: '{{ csrf_token() }}',
-                        aturan: aturan
-                    });
-                }
             });
 
             // Update subtotal saat jumlah diubah
@@ -223,44 +223,11 @@
             const colNoResep = row.find(`#noResep${id}`)
 
             const jml = colJml.html().split(" ")[0];
-            const aturan = colAturan.html();
+            const aturan = colAturan.text().trim();
             colJml.empty().html(`<input type="hidden" name="kode_brng" id="kdObat${id}Val" value="${kd_obat}"/><input type="text" class="form-control" name="jml" id="jmlObat${id}" value="${jml}"/>`)
-            colAturan.empty().html(`<select class="form-control form-control-sm" name="aturan" id="aturan${id}" style="width:100%"></select>`)
-            const modalActive = $('#modalCpptRanap').hasClass('show') ? $('#modalCpptRanap') : ($('#modalCppt').hasClass('show') ? $('#modalCppt') : $('body'));
-            const aturanSelect = $(`#aturan${id}`);
-            aturanSelect.select2({
-                dropdownParent: modalActive,
-                tags: true,
-                ajax: {
-                    url: `{{ url('/resep/dokter/aturan-pakai') }}`,
-                    dataType: 'json',
-                    delay: 250,
-                    data: function(params) {
-                        return { keyword: params.term };
-                    },
-                    processResults: function(data) {
-                        return {
-                            results: data.map(item => ({
-                                id: item.aturan,
-                                text: item.aturan
-                            }))
-                        };
-                    },
-                    cache: true
-                },
-                placeholder: 'Ketik Aturan Pakai'
-            }).on('select2:select', function(e) {
-                const aturanValue = e.params.data.id;
-                if (aturanValue) {
-                    $.post(`{{ url('/resep/dokter/aturan-pakai') }}`, {
-                        _token: '{{ csrf_token() }}',
-                        aturan: aturanValue
-                    });
-                }
-            });
-            if (aturan) {
-                aturanSelect.append(new Option(aturan, aturan, true, true)).trigger('change');
-            }
+            colAturan.empty().html(`<input type="text" class="form-control form-control-sm" name="aturan" id="aturan${id}" list="listAturanPakai" autocomplete="off" placeholder="Ketik aturan pakai...">`)
+            loadMasterAturanPakai();
+            $(`#aturan${id}`).val(aturan);
             colAksi.empty().append(`
                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="simpanUbah(${id}, '${kd_obat}')" title="Simpan Perubahan">
                     <i class="ti ti-pencil"></i>
@@ -287,6 +254,7 @@
             }
 
             $.post(`{{ url('/resep/dokter/update') }}`, data).done((response) => {
+                appendMasterAturanPakai(data.aturan_pakai)
                 setResepDokter(data.no_resep)
                 tulisPlan(data.no_resep)
             }).fail((request) => {
@@ -335,7 +303,7 @@
             const kodeBrng = row.find('.input-kd-obat').val();
             const namaObat = row.find('.select-nm-obat option:selected').text() || 'Obat';
             const jml = row.find('.input-jml-obat').val();
-            const aturanPakai = row.find('.select-aturan-pakai').val();
+            const aturanPakai = row.find('.input-aturan-pakai').val();
 
             if (!kodeBrng || kodeBrng.trim() === '') {
                 return Swal.fire('Data Belum Lengkap', 'Pilih obat dari daftar dropdown terlebih dahulu.', 'warning');
@@ -360,6 +328,7 @@
             $.post(`{{ url('/resep/dokter/create') }}`, {
                 dataObat
             }).done((response) => {
+                appendMasterAturanPakai(aturanPakai);
                 showToast(`Berhasil menyimpan ${namaObat}`);
                 const formActive = $('#modalCpptRanap').length && $('#modalCpptRanap').hasClass('show') ? $('#formCpptRanap') : $('#formCpptRajal');
                 const no_rawat = formActive.find('input[name=no_rawat]').val();
@@ -396,7 +365,7 @@
                 const kodeBrng = row.find('.input-kd-obat').val();
                 const namaObat = row.find('.select-nm-obat option:selected').text() || `Baris ke-${barisKe}`;
                 const jml = row.find('.input-jml-obat').val();
-                const aturanPakai = row.find('.select-aturan-pakai').val();
+                const aturanPakai = row.find('.input-aturan-pakai').val();
 
                 if (!kodeBrng || kodeBrng.trim() === '') {
                     validasiError = `Obat pada baris ke-${barisKe} belum dipilih dari daftar obat. Pastikan Anda mengklik nama obat dari daftar dropdown.`;
@@ -435,6 +404,7 @@
             $.post(`{{ url('/resep/dokter/create') }}`, {
                 dataObat
             }).done((response) => {
+                dataObat.forEach(o => appendMasterAturanPakai(o.aturan_pakai));
                 showToast('Berhasil menyimpan resep obat');
                 const formActive = $('#modalCpptRanap').length && $('#modalCpptRanap').hasClass('show') ? $('#formCpptRanap') : $('#formCpptRajal');
                 const no_rawat = formActive.find('input[name=no_rawat]').val();
