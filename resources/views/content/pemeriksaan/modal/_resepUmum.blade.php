@@ -17,25 +17,69 @@
     </table>
     <button type="button" class="btn btn-sm btn-primary d-none" id="btnTambahObat">Tambah Obat</button>
     <button type="button" class="btn btn-sm btn-success d-none" id="btnSimpanResep">Simpan</button>
-    <datalist id="listAturanPakai"></datalist>
 </div>
+@push('style')
+    <style>
+        #aturanAutocompleteBox {
+            position: fixed;
+            z-index: 9999;
+            background: #fff;
+            border: 1px solid #d9dee3;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            max-height: 210px;
+            overflow-y: auto;
+            display: none;
+            min-width: 220px;
+            max-width: 320px;
+        }
+        #aturanAutocompleteBox .aturan-item {
+            padding: 6px 10px;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #aturanAutocompleteBox .aturan-item:last-child {
+            border-bottom: none;
+        }
+        #aturanAutocompleteBox .aturan-item:hover,
+        #aturanAutocompleteBox .aturan-item.active {
+            background-color: #eef4ff;
+            color: #1d4ed8;
+        }
+    </style>
+@endpush
 @push('script')
     <script>
         var bodyResepUmum = $('#tabelResepUmum').find('tbody');
         let masterAturanLoaded = false;
+        let masterAturanList = [];
         let masterAturanSet = new Set();
+        let activeAturanInput = null;
+        let activeAturanIndex = -1;
+
+        function ensureAturanBox() {
+            let box = $('#aturanAutocompleteBox');
+            if (!box.length) {
+                box = $('<div id="aturanAutocompleteBox"></div>').appendTo('body');
+            }
+            return box;
+        }
 
         function loadMasterAturanPakai() {
             if (masterAturanLoaded) return;
             masterAturanLoaded = true;
             $.get(`{{ url('/resep/dokter/aturan-pakai') }}`).done((data) => {
-                const datalist = $('#listAturanPakai');
-                datalist.empty();
+                masterAturanList = [];
                 masterAturanSet.clear();
                 (data || []).forEach((item) => {
-                    if (item.aturan && !masterAturanSet.has(item.aturan)) {
-                        masterAturanSet.add(item.aturan);
-                        datalist.append($('<option>').attr('value', item.aturan));
+                    const val = (item.aturan || '').trim();
+                    if (val && val !== '-' && !masterAturanSet.has(val)) {
+                        masterAturanSet.add(val);
+                        masterAturanList.push(val);
                     }
                 });
             }).fail(() => {
@@ -47,8 +91,105 @@
             const val = (aturan || '').trim();
             if (!val || masterAturanSet.has(val)) return;
             masterAturanSet.add(val);
-            $('#listAturanPakai').append($('<option>').attr('value', val));
+            masterAturanList.unshift(val);
         }
+
+        function hideAturanSuggestions() {
+            $('#aturanAutocompleteBox').hide().empty();
+            activeAturanIndex = -1;
+        }
+
+        function showAturanSuggestions(inputEl) {
+            const $input = $(inputEl);
+            const query = ($input.val() || '').trim().toLowerCase();
+            if (!query) {
+                hideAturanSuggestions();
+                return;
+            }
+
+            const starts = [];
+            const contains = [];
+            for (const item of masterAturanList) {
+                const lower = item.toLowerCase();
+                if (lower === query) continue;
+                if (lower.startsWith(query)) {
+                    starts.push(item);
+                } else if (lower.includes(query)) {
+                    contains.push(item);
+                }
+                if (starts.length + contains.length >= 25) break;
+            }
+
+            const matches = [...starts, ...contains].slice(0, 8);
+            if (!matches.length) {
+                hideAturanSuggestions();
+                return;
+            }
+
+            const box = ensureAturanBox();
+            box.empty();
+            matches.forEach((text, idx) => {
+                const div = $('<div class="aturan-item"></div>')
+                    .text(text)
+                    .attr('data-index', idx)
+                    .on('mousedown', function(e) {
+                        e.preventDefault();
+                        $input.val(text).trigger('change');
+                        hideAturanSuggestions();
+                    });
+                box.append(div);
+            });
+
+            const rect = inputEl.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const boxHeight = Math.min(matches.length * 32 + 4, 210);
+            const topPos = spaceBelow >= boxHeight ? rect.bottom + 2 : Math.max(8, rect.top - boxHeight - 2);
+
+            box.css({
+                top: `${topPos}px`,
+                left: `${rect.left}px`,
+                width: `${Math.max(rect.width, 220)}px`
+            }).show();
+
+            activeAturanInput = inputEl;
+            activeAturanIndex = -1;
+        }
+
+        $(document).on('input', '.aturan-autocomplete', function() {
+            loadMasterAturanPakai();
+            showAturanSuggestions(this);
+        });
+
+        $(document).on('keydown', '.aturan-autocomplete', function(e) {
+            const box = $('#aturanAutocompleteBox');
+            if (!box.is(':visible')) return;
+            const items = box.find('.aturan-item');
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeAturanIndex = (activeAturanIndex + 1) % items.length;
+                items.removeClass('active').eq(activeAturanIndex).addClass('active');
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeAturanIndex = activeAturanIndex <= 0 ? items.length - 1 : activeAturanIndex - 1;
+                items.removeClass('active').eq(activeAturanIndex).addClass('active');
+            } else if (e.key === 'Enter' && activeAturanIndex >= 0) {
+                e.preventDefault();
+                $(this).val(items.eq(activeAturanIndex).text()).trigger('change');
+                hideAturanSuggestions();
+            } else if (e.key === 'Escape') {
+                hideAturanSuggestions();
+            }
+        });
+
+        $(document).on('blur', '.aturan-autocomplete', function() {
+            setTimeout(() => {
+                if (activeAturanInput === this) {
+                    hideAturanSuggestions();
+                }
+            }, 150);
+        });
 
         $(document).ready(function() {
             loadMasterAturanPakai();
@@ -157,7 +298,7 @@
                     <input type="hidden" class="input-kd-obat" name="kode_brng[]" id="kdObatVal_${uid}"/>
                     <input type="number" step="any" min="0.01" class="form-control input-jml-obat text-end" name="jumlah[]" id="jmlObat_${uid}" value="1"/>
                 </td>
-                <td><input type="text" class="form-control form-control-sm input-aturan-pakai" name="aturan_pakai[]" id="aturan_${uid}" list="listAturanPakai" autocomplete="off" placeholder="Ketik aturan pakai..."></td>
+                <td><input type="text" class="form-control form-control-sm input-aturan-pakai aturan-autocomplete" name="aturan_pakai[]" id="aturan_${uid}" autocomplete="off" placeholder="Ketik aturan pakai..."></td>
                 <td class="text-end col-subtotal"></td>
                 <td>
                     <div class="d-flex gap-1 justify-content-center">
@@ -225,7 +366,7 @@
             const jml = colJml.html().split(" ")[0];
             const aturan = colAturan.text().trim();
             colJml.empty().html(`<input type="hidden" name="kode_brng" id="kdObat${id}Val" value="${kd_obat}"/><input type="text" class="form-control" name="jml" id="jmlObat${id}" value="${jml}"/>`)
-            colAturan.empty().html(`<input type="text" class="form-control form-control-sm" name="aturan" id="aturan${id}" list="listAturanPakai" autocomplete="off" placeholder="Ketik aturan pakai...">`)
+            colAturan.empty().html(`<input type="text" class="form-control form-control-sm aturan-autocomplete" name="aturan" id="aturan${id}" autocomplete="off" placeholder="Ketik aturan pakai...">`)
             loadMasterAturanPakai();
             $(`#aturan${id}`).val(aturan);
             colAksi.empty().append(`

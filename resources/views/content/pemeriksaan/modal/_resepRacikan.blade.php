@@ -257,7 +257,7 @@
                     <td><select class="form-control" name="nm_racik[]" id="nmRacik${rowCount}" data-id="${rowCount}" style="width:100%"> </select></td>
                     <td><input class="form-control" type="text" name="jml_dr[]" id="jmlDr${rowCount}"/></td>
                     <td><select class="form-control" name="metode[]"id="metode${rowCount}"style="width:100%"></select></td>
-                    <td><input class="form-control" type="text" name="aturan[]" id="aturan${rowCount}" list="listAturanPakai" autocomplete="off" placeholder="Ketik aturan pakai..."/></td>
+                    <td><input class="form-control aturan-autocomplete" type="text" name="aturan[]" id="aturan${rowCount}" autocomplete="off" placeholder="Ketik aturan pakai..."/></td>
                     <td class="text-end subTotalRacikanObat" data-subtotal="" id="subTotalRacikan${rowCount}"></td>
                     <td>
                         <i class="ti ti-square-rounded-x text-danger" style="font-size:20px" data-id = "row${rowCount}" onclick = "hapusBarisRacikan('${rowCount}')"></i>
