@@ -74,6 +74,7 @@
     @include('content.registrasi._modalRiwayat')
     @include('content.laboratorium.modal._modalPermintaanLab')
     @include('content.kamarInap.penilaianAwal._modalPenilaianAwalKeperawatanRanap')
+    @include('content.erm._modalGeneralConsent')
     @include('content.erm._modalInformedConsent')
     @include('content.erm._modalKajianPraBedah')
     @include('content.erm._modalKajianPraAnestesi')

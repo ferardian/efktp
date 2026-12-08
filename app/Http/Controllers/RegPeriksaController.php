@@ -169,6 +169,7 @@ class RegPeriksaController extends Controller
 		if ($req->dataTable) {
 			$regPeriksa = $regPeriksa->withCount([
 				'persetujuanPenolakanTindakan',
+				'suratPersetujuanUmum',
 				'penilaianPreOperasi',
 				'penilaianPreAnestesi',
 				'laporanAnestesi',

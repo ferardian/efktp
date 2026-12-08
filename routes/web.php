@@ -69,6 +69,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\TtvLookupController;
 use App\Http\Controllers\PersetujuanPenolakanTindakanController;
+use App\Http\Controllers\GeneralConsentController;
 use App\Http\Controllers\PenilaianPreOperasiController;
 use App\Http\Controllers\PenilaianPreAnestesiController;
 use App\Http\Controllers\LaporanAnestesiController;
@@ -341,6 +342,13 @@ Route::middleware('auth:web,admin')->group(function () {
 	// SMART TTV & CLINICAL LOOKUP
 	Route::get('/pemeriksaan/ttv/latest/{no_rawat?}', [TtvLookupController::class, 'getLatest'])->where('no_rawat', '.*');
 	Route::get('/pemeriksaan/ttv/history/{no_rawat?}', [TtvLookupController::class, 'getHistory'])->where('no_rawat', '.*');
+
+	// GENERAL CONSENT (PERSETUJUAN UMUM)
+	Route::get('/erm/general-consent/list/{no_rawat?}', [GeneralConsentController::class, 'getByNoRawat'])->where('no_rawat', '.*');
+	Route::get('/erm/general-consent/show/{no_surat}', [GeneralConsentController::class, 'show']);
+	Route::post('/erm/general-consent', [GeneralConsentController::class, 'store']);
+	Route::post('/erm/general-consent/delete', [GeneralConsentController::class, 'delete']);
+	Route::get('/erm/general-consent/print/{no_surat}', [GeneralConsentController::class, 'print']);
 
 	// INFORMED CONSENT (PERSETUJUAN / PENOLAKAN TINDAKAN MEDIS)
 	Route::get('/erm/persetujuan-tindakan/list/{no_rawat?}', [PersetujuanPenolakanTindakanController::class, 'getByNoRawat'])->where('no_rawat', '.*');

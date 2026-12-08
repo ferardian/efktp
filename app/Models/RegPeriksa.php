@@ -132,6 +132,11 @@ class RegPeriksa extends Model
 		return $this->hasMany(\App\Models\PersetujuanPenolakanTindakan::class, 'no_rawat', 'no_rawat');
 	}
 
+	public function suratPersetujuanUmum()
+	{
+		return $this->hasMany(\App\Models\SuratPersetujuanUmum::class, 'no_rawat', 'no_rawat');
+	}
+
 	public function penilaianPreOperasi()
 	{
 		return $this->hasMany(\App\Models\PenilaianPreOperasi::class, 'no_rawat', 'no_rawat');

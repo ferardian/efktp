@@ -75,6 +75,7 @@
     @include('content.pemeriksaan.modal.rmIgd._modalRmIgd')
     @include('content.pemeriksaan.modal.triaseUgd._modalTriaseUgd')
     @include('content.pemeriksaan.modal.pengkajianPrimer._modalPengkajianPrimerAbcde')
+    @include('content.erm._modalGeneralConsent')
     @include('content.erm._modalInformedConsent')
     @include('content.erm._modalKajianPraBedah')
     @include('content.erm._modalKajianPraAnestesi')

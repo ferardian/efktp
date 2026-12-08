@@ -8,9 +8,41 @@
 @include('content.pemeriksaan.modalCppt')
 
 @include('content.pcare.pendaftaran._modalPasien')
+
+{{-- MODAL PUSAT DOKUMEN ERM --}}
+<div class="modal fade" id="modalErmMenuHub" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white py-2">
+                <div>
+                    <h5 class="modal-title text-white mb-0">
+                        <i class="ti ti-clipboard-text me-1"></i> Dokumen Rekam Medis (ERM)
+                    </h5>
+                    <small class="text-white-50" id="ermHubPatientInfo">-</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-light-subtle">
+                <div class="input-group input-group-sm mb-3">
+                    <span class="input-group-text bg-white"><i class="ti ti-search"></i></span>
+                    <input type="text" class="form-control" id="searchErmMenu" placeholder="Cari dokumen ERM (contoh: Triase, Awal, Consent, Anestesi, Rujukan)...">
+                </div>
+                <div id="ermHubContainer"></div>
+            </div>
+            <div class="modal-footer py-2">
+                <span class="text-muted small me-auto">
+                    <span class="badge bg-success-lt text-success me-1"><i class="ti ti-check"></i></span> Hijau menandakan dokumen sudah terisi
+                </span>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('script')
     <script type="" src="{{asset('libs/list.js/dist/list.min.js')}}"></script>
     <script>
+        const ermRowDataMap = {};
         const formFilterRegistrasi = $('#formFilterRegistrasi')
         const inputTglAwal = $('#tglAwal')
         const inputTglAkhir = $('#tglAkhir')
@@ -226,6 +258,7 @@
                             );
                             let classBtnPemerisksaan = hasPemeriksaan ? 'btn-success' : 'btn-outline-primary';
 
+                            const gcCount = Number(row.surat_persetujuan_umum_count || (row.surat_persetujuan_umum ? row.surat_persetujuan_umum.length : 0));
                             const icCount = Number(row.persetujuan_penolakan_tindakan_count || (row.persetujuan_penolakan_tindakan ? row.persetujuan_penolakan_tindakan.length : 0));
                             const pbCount = Number(row.penilaian_pre_operasi_count || (row.penilaian_pre_operasi ? row.penilaian_pre_operasi.length : 0));
                             const paCount = Number(row.penilaian_pre_anestesi_count || (row.penilaian_pre_anestesi ? row.penilaian_pre_anestesi.length : 0));
@@ -240,7 +273,7 @@
                             const hasSignin = signinCount > 0;
                             const hasPp = ppCount > 0;
 
-                            const totalErmCount = icCount + pbCount + paCount + maCount + signinCount + ppCount;
+                            const totalErmCount = gcCount + icCount + pbCount + paCount + maCount + signinCount + ppCount;
                             const hasErm = totalErmCount > 0;
 
                             let btnErmClass = 'btn-outline-secondary';
@@ -250,96 +283,28 @@
                                 badgeBtn = `<span class="badge bg-success text-white rounded-pill px-1 py-0 ms-1" style="font-size: 0.65rem;" title="${totalErmCount} Dokumen ERM Terisi">${totalErmCount}</span>`;
                             }
 
+                            ermRowDataMap[row.no_rawat] = {
+                                no_rawat: row.no_rawat,
+                                nm_pasien: (row.pasien && row.pasien.nm_pasien) ? row.pasien.nm_pasien : '-',
+                                no_rkm_medis: row.no_rkm_medis || '-',
+                                nm_poli: (row.poliklinik && row.poliklinik.nm_poli) ? row.poliklinik.nm_poli : '-',
+                                nm_dokter: (row.dokter && row.dokter.nm_dokter) ? row.dokter.nm_dokter : '-',
+                                counts: {
+                                    gc: gcCount,
+                                    ic: icCount,
+                                    pb: pbCount,
+                                    pa: paCount,
+                                    ma: maCount,
+                                    signin: signinCount,
+                                    pp: ppCount
+                                }
+                            };
+
                             return `<div class="d-flex align-items-center gap-1">
                                 <button type="button" class="btn btn-sm ${classBtnPemerisksaan}" onclick="showCpptRalan('${row.no_rawat}')" title="Buka CPPT"><i class="ti ti-file-pencil"></i> CPPT</button>
-                                <div class="dropdown">
-                                    <button class="btn btn-sm ${btnErmClass} dropdown-toggle px-2 d-inline-flex align-items-center" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"modifiers":[{"name":"flip","options":{"fallbackPlacements":["top-start"]}},{"name":"preventOverflow","options":{"boundary":"viewport","altAxis":false}}]}' aria-expanded="false" title="Menu ERM ${hasErm ? '(' + totalErmCount + ' Dokumen)' : ''}">
-                                        <i class="ti ti-clipboard-text"></i>${badgeBtn}
-                                    </button>
-                                     <ul class="dropdown-menu dropdown-menu-erm shadow" style="z-index: 1055; min-width: 270px;">
-                                         <!-- GAWAT DARURAT -->
-                                         <li><h6 class="dropdown-header text-uppercase py-1 text-danger fw-bold"><i class="ti ti-ambulance me-1"></i> Gawat Darurat (UGD / IGD)</h6></li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="openTriaseUgd('${row.no_rawat}')">
-                                                 <span><i class="ti ti-heartbeat text-danger me-2"></i> Triase Pasien UGD (Klinik)</span>
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="openPengkajianPrimer('${row.no_rawat}')">
-                                                 <span><i class="ti ti-emergency-bed text-danger me-2"></i> Pengkajian Primer A-B-C-D-E</span>
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="openRmIgd('${row.no_rawat}')">
-                                                 <span><i class="ti ti-report-medical text-danger me-2"></i> Triase & Asesmen Medis IGD</span>
-                                             </a>
-                                         </li>
-
-                                         <li><hr class="dropdown-divider my-1"></li>
-
-                                         <!-- RAWAT JALAN / UMUM -->
-                                         <li><h6 class="dropdown-header text-uppercase py-1 text-primary fw-bold"><i class="ti ti-stethoscope me-1"></i> Asesmen Rawat Jalan (Umum)</h6></li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="penilaianMedisRalan('${row.no_rawat}')">
-                                                 <span><i class="ti ti-stethoscope text-teal me-2"></i> Penilaian Awal Medis Umum</span>
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="penilaianAwalKeperawatan('${row.no_rawat}')">
-                                                 <span><i class="ti ti-clipboard-check text-primary me-2"></i> Penilaian Awal Keperawatan</span>
-                                             </a>
-                                         </li>
-
-                                         <li><hr class="dropdown-divider my-1"></li>
-
-                                         <!-- TINDAKAN BEDAH & ANESTESI -->
-                                         <li><h6 class="dropdown-header text-uppercase py-1 text-muted fw-bold"><i class="ti ti-cut me-1"></i> Tindakan & Prosedur Medis</h6></li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasIc ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaInformedConsent('${row.no_rawat}')">
-                                                 <span><i class="ti ti-file-certificate ${hasIc ? 'text-success' : 'text-primary'} me-2"></i> Informed Consent</span>
-                                                 ${hasIc ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${icCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPb ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaKajianPraBedah('${row.no_rawat}')">
-                                                 <span><i class="ti ti-cut ${hasPb ? 'text-success' : 'text-danger'} me-2"></i> Kajian Pra Bedah</span>
-                                                 ${hasPb ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${pbCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPa ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaKajianPraAnestesi('${row.no_rawat}')">
-                                                 <span><i class="ti ti-needle ${hasPa ? 'text-success' : 'text-info'} me-2"></i> Kajian Pra Anestesi</span>
-                                                 ${hasPa ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${paCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasMa ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaMonitoringAnestesi('${row.no_rawat}')">
-                                                 <span><i class="ti ti-activity-heartbeat ${hasMa ? 'text-success' : 'text-warning'} me-2"></i> Monitoring Anestesi</span>
-                                                 ${hasMa ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${maCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasSignin ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaPemantauanAnestesiBedah('${row.no_rawat}')">
-                                                 <span><i class="ti ti-report-medical ${hasSignin ? 'text-success' : 'text-indigo'} me-2"></i> Sign In & Pemantauan Fisiologi</span>
-                                                 ${hasSignin ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${signinCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li><hr class="dropdown-divider my-1"></li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPp ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaPerencanaanPemulangan('${row.no_rawat}')">
-                                                 <span><i class="ti ti-door-exit ${hasPp ? 'text-success' : 'text-teal'} me-2"></i> Perencanaan Pemulangan</span>
-                                                 ${hasPp ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${ppCount}</span>` : ''}
-                                             </a>
-                                         </li>
-                                         <li><hr class="dropdown-divider my-1"></li>
-                                         <li><h6 class="dropdown-header text-uppercase py-1 text-muted fw-bold"><i class="ti ti-ambulance me-1"></i> Rujukan & Edukasi</h6></li>
-                                         <li>
-                                             <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="bukaPersetujuanRujukan('${row.no_rawat}')">
-                                                 <span><i class="ti ti-file-certificate text-danger me-2"></i> Persetujuan / Penolakan Rujukan</span>
-                                             </a>
-                                         </li>
-                                     </ul>
-                                </div>
+                                <button type="button" class="btn btn-sm ${btnErmClass} px-2 d-inline-flex align-items-center btn-open-erm-hub" data-no-rawat="${row.no_rawat}" title="Menu ERM ${hasErm ? '(' + totalErmCount + ' Dokumen)' : ''}">
+                                    <i class="ti ti-clipboard-text me-1"></i>ERM${badgeBtn}
+                                </button>
                             </div>`;
                         },
                     },
@@ -564,31 +529,160 @@
                     }
                 });
         }
+        let activeErmNoRawat = null;
+
+        function buildErmCategories(info) {
+            const c = info.counts || {};
+            const isIgd = /igd|ugd|gawat/i.test(info.nm_poli || '');
+
+            const catRajal = {
+                key: 'rajal',
+                title: 'Asesmen Rawat Jalan (Umum)',
+                icon: 'ti-stethoscope',
+                colorClass: 'text-primary',
+                items: [
+                    { title: 'General Consent (Persetujuan Umum)', desc: 'Persetujuan umum perawatan & layanan', icon: 'ti-file-check', iconColor: 'text-blue', fn: 'bukaGeneralConsent', count: c.gc || 0 },
+                    { title: 'Penilaian Awal Medis Umum', desc: 'Asesmen medis awal dokter', icon: 'ti-stethoscope', iconColor: 'text-teal', fn: 'penilaianMedisRalan', count: 0 },
+                    { title: 'Penilaian Awal Keperawatan', desc: 'Skrining & pengkajian perawat', icon: 'ti-clipboard-check', iconColor: 'text-primary', fn: 'penilaianAwalKeperawatan', count: 0 },
+                ]
+            };
+
+            const catIgd = {
+                key: 'igd',
+                title: 'Gawat Darurat (UGD / IGD)',
+                icon: 'ti-ambulance',
+                colorClass: 'text-danger',
+                items: [
+                    { title: 'Triase Pasien UGD (Klinik)', desc: 'Penilaian triase kegawatdaruratan', icon: 'ti-heartbeat', iconColor: 'text-danger', fn: 'openTriaseUgd', count: 0 },
+                    { title: 'Pengkajian Primer A-B-C-D-E', desc: 'Airway, Breathing, Circulation, Disability', icon: 'ti-emergency-bed', iconColor: 'text-danger', fn: 'openPengkajianPrimer', count: 0 },
+                    { title: 'Triase & Asesmen Medis IGD', desc: 'Rekam medis terpadu IGD', icon: 'ti-report-medical', iconColor: 'text-danger', fn: 'openRmIgd', count: 0 },
+                ]
+            };
+
+            const catProsedur = {
+                key: 'prosedur',
+                title: 'Tindakan & Prosedur Medis',
+                icon: 'ti-cut',
+                colorClass: 'text-secondary',
+                items: [
+                    { title: 'Informed Consent', desc: 'Persetujuan / penolakan tindakan', icon: 'ti-file-certificate', iconColor: 'text-primary', fn: 'bukaInformedConsent', count: c.ic || 0 },
+                    { title: 'Kajian Pra Bedah', desc: 'Evaluasi sebelum tindakan bedah', icon: 'ti-cut', iconColor: 'text-danger', fn: 'bukaKajianPraBedah', count: c.pb || 0 },
+                    { title: 'Kajian Pra Anestesi', desc: 'Asesmen sebelum anestesi', icon: 'ti-needle', iconColor: 'text-info', fn: 'bukaKajianPraAnestesi', count: c.pa || 0 },
+                    { title: 'Monitoring Anestesi', desc: 'Laporan & pemantauan anestesi', icon: 'ti-activity-heartbeat', iconColor: 'text-warning', fn: 'bukaMonitoringAnestesi', count: c.ma || 0 },
+                    { title: 'Sign In & Pemantauan Fisiologi', desc: 'Checklist keselamatan bedah', icon: 'ti-report-medical', iconColor: 'text-indigo', fn: 'bukaPemantauanAnestesiBedah', count: c.signin || 0 },
+                ]
+            };
+
+            const catPemulangan = {
+                key: 'pemulangan',
+                title: 'Pemulangan & Rujukan',
+                icon: 'ti-door-exit',
+                colorClass: 'text-teal',
+                items: [
+                    { title: 'Perencanaan Pemulangan', desc: 'Discharge planning & edukasi pasien', icon: 'ti-door-exit', iconColor: 'text-teal', fn: 'bukaPerencanaanPemulangan', count: c.pp || 0 },
+                    { title: 'Persetujuan / Penolakan Rujukan', desc: 'Dokumen persetujuan rujukan', icon: 'ti-file-certificate', iconColor: 'text-danger', fn: 'bukaPersetujuanRujukan', count: 0 },
+                ]
+            };
+
+            return isIgd
+                ? [catIgd, catRajal, catProsedur, catPemulangan]
+                : [catRajal, catProsedur, catPemulangan, catIgd];
+        }
+
+        function renderErmHub(filterText = '') {
+            const info = ermRowDataMap[activeErmNoRawat];
+            if (!info) return;
+
+            const q = (filterText || '').toLowerCase().trim();
+            const categories = buildErmCategories(info);
+            let html = '';
+
+            categories.forEach((cat) => {
+                const matched = cat.items.filter(item =>
+                    !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q)
+                );
+                if (!matched.length) return;
+
+                html += `<div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="ti ${cat.icon} ${cat.colorClass} me-2"></i>
+                        <span class="text-uppercase fw-bold small ${cat.colorClass}">${cat.title}</span>
+                    </div>
+                    <div class="row g-2">`;
+
+                matched.forEach((item) => {
+                    const isFilled = item.count > 0;
+                    const cardClass = isFilled ? 'border-success bg-success-lt' : 'bg-white';
+                    const iconColor = isFilled ? 'text-success' : item.iconColor;
+                    const badgeHtml = isFilled
+                        ? `<span class="badge bg-success text-white rounded-pill ms-2"><i class="ti ti-check me-1"></i>${item.count}</span>`
+                        : `<i class="ti ti-chevron-right text-muted ms-2"></i>`;
+
+                    html += `<div class="col-md-6">
+                        <div class="card card-sm erm-card-item ${cardClass} h-100" role="button" data-fn="${item.fn}">
+                            <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center overflow-hidden">
+                                    <span class="avatar avatar-sm bg-white border me-2 flex-shrink-0">
+                                        <i class="ti ${item.icon} ${iconColor}" style="font-size: 1.15rem;"></i>
+                                    </span>
+                                    <div class="overflow-hidden">
+                                        <div class="fw-semibold text-truncate ${isFilled ? 'text-success' : 'text-dark'}">${item.title}</div>
+                                        <div class="text-muted small text-truncate">${item.desc}</div>
+                                    </div>
+                                </div>
+                                ${badgeHtml}
+                            </div>
+                        </div>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            });
+
+            if (!html) {
+                html = `<div class="text-center text-muted py-4">Tidak ada dokumen ERM yang cocok dengan pencarian.</div>`;
+            }
+
+            $('#ermHubContainer').html(html);
+        }
+
+        $(document).on('click', '.btn-open-erm-hub', function() {
+            const noRawat = $(this).data('no-rawat');
+            const info = ermRowDataMap[noRawat];
+            if (!info) return;
+
+            activeErmNoRawat = noRawat;
+            $('#ermHubPatientInfo').text(`${info.nm_pasien} (${info.no_rkm_medis}) • ${info.no_rawat} • ${info.nm_poli}`);
+            $('#searchErmMenu').val('');
+            renderErmHub('');
+            $('#modalErmMenuHub').modal('show');
+        });
+
+        $(document).on('input', '#searchErmMenu', function() {
+            renderErmHub($(this).val());
+        });
+
+        $(document).on('click', '.erm-card-item', function() {
+            const fnName = $(this).data('fn');
+            const noRawat = activeErmNoRawat;
+            $('#modalErmMenuHub').modal('hide');
+            if (noRawat && fnName && typeof window[fnName] === 'function') {
+                setTimeout(() => window[fnName](noRawat), 150);
+            }
+        });
     </script>
 @endpush()
 
 @push('style')
     <style>
-        .dropdown-menu-erm {
-            max-height: 400px;
-            max-height: 60vh;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            overscroll-behavior: contain;
+        .erm-card-item {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+            cursor: pointer;
         }
-        .dropdown-menu-erm::-webkit-scrollbar {
-            width: 5px;
-        }
-        .dropdown-menu-erm::-webkit-scrollbar-track {
-            background: #f8fafc;
-            border-radius: 4px;
-        }
-        .dropdown-menu-erm::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        .dropdown-menu-erm::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+        .erm-card-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border-color: #206bc4 !important;
         }
     </style>
 @endpush
