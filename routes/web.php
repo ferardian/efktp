@@ -567,6 +567,9 @@ Route::middleware('auth:web,admin')->group(function () {
 	Route::get('farmasi/resep/rekap/pdf', [ResepObatController::class, 'rekapPdf']);
 	Route::get('farmasi/resep/get', [ResepObatController::class, 'get']);
 	Route::get('farmasi/resep/etiket/{no_resep?}', [ResepObatController::class, 'printEtiket']);
+	Route::get('farmasi/resep/telaah/{no_resep}', [ResepObatController::class, 'getTelaah']);
+	Route::post('farmasi/resep/telaah', [ResepObatController::class, 'storeTelaah']);
+	Route::get('farmasi/resep/penyerahan/print/{no_resep}', [ResepObatController::class, 'printPenyerahan']);
 	Route::post('farmasi/resep/set/penyerahan', [ResepObatController::class, 'setPenyerahan']);
 	Route::post('farmasi/resep/batal-validasi', [ResepObatController::class, 'batalValidasi']);
 

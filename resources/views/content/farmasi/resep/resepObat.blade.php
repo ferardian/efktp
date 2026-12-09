@@ -181,6 +181,7 @@
     @include('content.farmasi.resep._modalValidasiResep')
     @include('content.farmasi.resep._modalValidasiUdd')
     @include('content.farmasi.resep._modalCetakEtiket')
+    @include('content.farmasi.resep._modalTelaahPenyerahan')
     @include('content.farmasi._modalSetEmbalase')
 @endsection
 @push('script')
@@ -255,6 +256,8 @@
                         // Tombol Lihat & Etiket disatukan dalam btn-group ringkas dan rapi
                         const btnLihat = `<button type="button" class="btn btn-sm btn-outline-primary" onclick="showDetailResep('${data}')" title="Lihat Detail Resep"><i class="ti ti-eye"></i><span>Lihat</span></button>`;
                         const btnEtiket = `<button type="button" class="btn btn-sm btn-outline-secondary" onclick="modalCetakEtiket('${data}')" title="Cetak Etiket Obat"><i class="ti ti-printer"></i><span>Etiket</span></button>`;
+                        const hasTelaah = !!row.telaah_farmasi;
+                        const btnTelaah = `<button type="button" class="btn btn-sm ${hasTelaah ? 'btn-outline-success' : 'btn-outline-info'}" onclick="showModalTelaahPenyerahan('${data}')" title="Telaah Resep/Obat &amp; Cetak Form Penyerahan"><i class="ti ti-clipboard-check"></i><span>${hasTelaah ? 'Telaah ✓' : 'Telaah'}</span></button>`;
 
                         let btnProses = '';
 
@@ -272,14 +275,15 @@
                             const btnBatal = `<button type="button" class="btn btn-sm btn-outline-danger" onclick="batalValidasiResep('${data}')" title="Batal Validasi"><i class="ti ti-x"></i><span>Batal</span></button>`;
                             btnProses = `${btnPanggil} ${btnSelesai} ${btnBatal}`;
                         } else {
-                            // Tahap 3: Selesai diserahkan
-                            btnProses = `<span class="badge bg-success-lt text-success d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size:0.75rem;"><i class="ti ti-check"></i><span>Diserahkan</span></span>`;
+                            // Tahap 3: Selesai diserahkan -> klik badge untuk preview/cetak form penyerahan
+                            btnProses = `<a href="{{ url('/farmasi/resep/penyerahan/print') }}/${data}" target="_blank" class="badge bg-success-lt text-success d-inline-flex align-items-center gap-1 py-1 px-2 text-decoration-none" style="font-size:0.75rem;" title="Klik untuk Preview / Cetak Form Penyerahan Obat"><i class="ti ti-check"></i><span>Diserahkan</span><i class="ti ti-printer ms-1"></i></a>`;
                         }
 
                         return `<div class="d-inline-flex align-items-center gap-1 text-nowrap">
                             <div class="btn-group btn-group-sm" role="group">
                                 ${btnLihat}
                                 ${btnEtiket}
+                                ${btnTelaah}
                             </div>
                             ${btnProses}
                         </div>`;

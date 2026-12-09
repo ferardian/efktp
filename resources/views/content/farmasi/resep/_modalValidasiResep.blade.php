@@ -109,6 +109,7 @@
                 </form>
             </div>
             <div class="modal-footer bg-light">
+                <button type="button" id="btnValidasiTelaah" class="btn btn-outline-info me-auto d-inline-flex align-items-center gap-1" onclick="showModalTelaahPenyerahan($('#val_no_resep').val())"><i class="ti ti-clipboard-check"></i><span>Telaah Resep &amp; Obat</span></button>
                 <button type="button" class="btn btn-secondary d-inline-flex align-items-center gap-1" data-bs-dismiss="modal"><i class="ti ti-x"></i><span>Batal</span></button>
                 <button type="button" class="btn btn-success d-inline-flex align-items-center gap-1" id="btnProsesValidasiResep" onclick="submitValidasiResep()"><i class="ti ti-check"></i><span>Proses Validasi & Simpan</span></button>
             </div>
@@ -203,6 +204,18 @@
             }, 300);
         });
 
+        function setBtnValidasiTelaahState(isDone) {
+            const btn = $('#btnValidasiTelaah');
+            if (!btn.length) return;
+            if (isDone) {
+                btn.removeClass('btn-outline-info').addClass('btn-success text-white')
+                    .html('<i class="ti ti-circle-check"></i><span>Sudah Ditelaah</span>');
+            } else {
+                btn.removeClass('btn-success text-white').addClass('btn-outline-info')
+                    .html('<i class="ti ti-clipboard-check"></i><span>Telaah Resep &amp; Obat</span>');
+            }
+        }
+
         function showModalValidasiResep(no_resep) {
             loadingAjax('Mengambil detail resep & stok depo...');
             $.get(`{{ url('/resep/detail-validation') }}`, { no_resep: no_resep })
@@ -221,6 +234,9 @@
 
                     $('#val_no_resep').val(resep.no_resep);
                     $('#val_no_rawat').val(resep.no_rawat);
+                    if (typeof setBtnValidasiTelaahState === 'function') {
+                        setBtnValidasiTelaahState(!!resep.telaah_farmasi);
+                    }
 
                     const nmPasien = resep.reg_periksa?.pasien?.nm_pasien || '-';
                     const noRm = resep.reg_periksa?.no_rkm_medis || '-';

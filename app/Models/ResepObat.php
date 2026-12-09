@@ -23,7 +23,13 @@ class ResepObat extends Model
         'resepRacikan.detail.obat.satuan',
         'resepRacikan.detail.obat.golongan',
         'resepRacikan.metode',
+        'telaahFarmasi.petugas',
     ];
+
+    function telaahFarmasi()
+    {
+        return $this->hasOne(TelaahFarmasi::class, 'no_resep', 'no_resep');
+    }
 
     function resepDokter()
     {

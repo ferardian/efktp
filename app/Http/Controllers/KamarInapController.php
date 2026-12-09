@@ -17,6 +17,7 @@ class KamarInapController extends Controller
                 return $q->with(['kel', 'kec', 'kab']);
             }, 'dokter', 'penjab'])->withCount([
                 'persetujuanPenolakanTindakan',
+                'suratPersetujuanUmum',
                 'penilaianPreOperasi',
                 'penilaianPreAnestesi',
                 'laporanAnestesi',

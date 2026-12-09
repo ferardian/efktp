@@ -92,9 +92,11 @@
 
             $('#tanggal').html(`${hari}, ${formatTanggal(tanggal)}`);
             const panggilanCounter = {};
+            const updatingStatus = {};
             setInterval(() => {
                 $.get(`{{ url('/registrasi/get/panggil') }}`).done((response) => {
                     if (Object.keys(response).length) {
+                        const noRawat = response.no_rawat;
                         $('#nomor').html(response.no_reg)
                         $('#nama').html(response.pasien.nm_pasien)
                         $('#poliklinik').html(response.poliklinik.nm_poli)
@@ -102,24 +104,30 @@
                         $('#penjab').html(response.penjab.png_jawab)
                         const name = response.pasien.nm_pasien.split(', ')[0].toLowerCase();
                         const poliklinik = response.poliklinik.nm_poli
-                        if (!panggilanCounter[response.no_rawat]) {
-                            panggilanCounter[response.no_rawat] = 0;
+                        if (!panggilanCounter[noRawat]) {
+                            panggilanCounter[noRawat] = 0;
                         }
 
-                        if (panggilanCounter[response.no_rawat] >= 2) {
-                            $.post(`{{ url('/registrasi/update/status') }}`, {
-                                    no_rawat: response.no_rawat,
-                                    stts: 'Dirawat'
-                                })
-                                .done(() => {
-
-                                    console.log(`Status pasien ${response.no_rawat} diupdate`)
-                                })
-                                .fail(err => console.error("Gagal update status", err));
+                        if (panggilanCounter[noRawat] >= 2) {
+                            if (!updatingStatus[noRawat]) {
+                                updatingStatus[noRawat] = true;
+                                $.post(`{{ url('/registrasi/update/status') }}`, {
+                                        no_rawat: noRawat,
+                                        stts: 'Dirawat'
+                                    })
+                                    .done(() => {
+                                        delete panggilanCounter[noRawat];
+                                        console.log(`Status pasien ${noRawat} diupdate`);
+                                    })
+                                    .fail(err => console.error("Gagal update status", err))
+                                    .always(() => {
+                                        delete updatingStatus[noRawat];
+                                    });
+                            }
                         } else {
-                            speak(`${name}. ${poliklinik}`)
+                            speak(`${name}. ${poliklinik}`);
+                            panggilanCounter[noRawat]++;
                         }
-                        panggilanCounter[response.no_rawat]++;
 
                         blinkText($('#nama'));
                         blinkText($('#nomor'));

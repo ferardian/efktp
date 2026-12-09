@@ -82,9 +82,40 @@
     @include('content.erm._modalPerencanaanPemulangan')
     @include('content.erm._modalPemantauanAnestesiBedah')
     @include('content.erm._modalPersetujuanRujukan')
+
+    {{-- MODAL PUSAT DOKUMEN ERM RANAP --}}
+    <div class="modal fade" id="modalErmRanapHub" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white py-2">
+                    <div>
+                        <h5 class="modal-title text-white mb-0">
+                            <i class="ti ti-clipboard-text me-1"></i> Dokumen Rekam Medis (ERM) Rawat Inap
+                        </h5>
+                        <small class="text-white-50" id="ermRanapHubPatientInfo">-</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body bg-light-subtle">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text bg-white"><i class="ti ti-search"></i></span>
+                        <input type="text" class="form-control" id="searchErmRanapMenu" placeholder="Cari dokumen ERM (contoh: General Consent, CPPT, Anestesi, Rujukan)...">
+                    </div>
+                    <div id="ermRanapHubContainer"></div>
+                </div>
+                <div class="modal-footer py-2">
+                    <span class="text-muted small me-auto">
+                        <span class="badge bg-success-lt text-success me-1"><i class="ti ti-check"></i></span> Hijau menandakan dokumen sudah terisi
+                    </span>
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 @push('script')
     <script>
+        const ermRanapRowDataMap = {};
         $(document).ready(() => {
             var tglAwal = localStorage.getItem('tglAwalRanap') ? localStorage.getItem('tglAwalRanap') : tanggal;
             var tglAkhir = localStorage.getItem('tglAkhirRanap') ? localStorage.getItem('tglAkhirRanap') : tanggal;
@@ -181,6 +212,7 @@
                     title: '',
                     data: 'no_rawat',
                     render: (data, type, row, meta) => {
+                        const gcCount = Number(row.reg_periksa?.surat_persetujuan_umum_count || (row.reg_periksa?.surat_persetujuan_umum ? row.reg_periksa.surat_persetujuan_umum.length : 0));
                         const icCount = Number(row.reg_periksa?.persetujuan_penolakan_tindakan_count || (row.reg_periksa?.persetujuan_penolakan_tindakan ? row.reg_periksa.persetujuan_penolakan_tindakan.length : 0));
                         const pbCount = Number(row.reg_periksa?.penilaian_pre_operasi_count || (row.reg_periksa?.penilaian_pre_operasi ? row.reg_periksa.penilaian_pre_operasi.length : 0));
                         const paCount = Number(row.reg_periksa?.penilaian_pre_anestesi_count || (row.reg_periksa?.penilaian_pre_anestesi ? row.reg_periksa.penilaian_pre_anestesi.length : 0));
@@ -188,14 +220,7 @@
                         const signinCount = Number(row.reg_periksa?.bukti_anestesi_signin_count || (row.reg_periksa?.bukti_anestesi_signin ? row.reg_periksa.bukti_anestesi_signin.length : 0));
                         const ppCount = Number(row.reg_periksa?.perencanaan_pemulangan_count || (row.reg_periksa?.perencanaan_pemulangan ? row.reg_periksa.perencanaan_pemulangan.length : 0));
 
-                        const hasIc = icCount > 0;
-                        const hasPb = pbCount > 0;
-                        const hasPa = paCount > 0;
-                        const hasMa = maCount > 0;
-                        const hasSignin = signinCount > 0;
-                        const hasPp = ppCount > 0;
-
-                        const totalErmCount = icCount + pbCount + paCount + maCount + signinCount + ppCount;
+                        const totalErmCount = gcCount + icCount + pbCount + paCount + maCount + signinCount + ppCount;
                         const hasErm = totalErmCount > 0;
 
                         let btnErmClass = 'btn-outline-secondary';
@@ -205,70 +230,30 @@
                             badgeBtn = `<span class="badge bg-success text-white rounded-pill px-1 py-0 ms-1" style="font-size: 0.65rem;" title="${totalErmCount} Dokumen ERM Terisi">${totalErmCount}</span>`;
                         }
 
+                        ermRanapRowDataMap[row.no_rawat] = {
+                            no_rawat: row.no_rawat,
+                            nm_pasien: row.reg_periksa?.pasien?.nm_pasien || '-',
+                            no_rkm_medis: row.reg_periksa?.no_rkm_medis || '-',
+                            bangsal: row.kamar?.bangsal?.nm_bangsal || row.kd_kamar || '-',
+                            counts: {
+                                gc: gcCount,
+                                ic: icCount,
+                                pb: pbCount,
+                                pa: paCount,
+                                ma: maCount,
+                                signin: signinCount,
+                                pp: ppCount
+                            }
+                        };
+
                         let btn = `<div class="d-flex align-items-center gap-1">
                                     <button class="btn btn-success btn-sm" type="button" onclick="cpptRanap('${data}')" title="Buka / Input CPPT"><i class="ti ti-pencil"></i></button>
                                     <a class="btn btn-outline-danger btn-sm" href="/pemeriksaan/ranap/print/${data}" target="_blank" title="Cetak Lembar CPPT Terintegrasi (PDF)"><i class="ti ti-printer"></i></a>
                                     <button class="btn btn-primary btn-sm" type="button" onclick="riwayat('${row.reg_periksa?.no_rkm_medis || ''}')" title="Riwayat Perawatan"><i class="ti ti-folder-open"></i></button>
                                     ${row.stts_pulang === '-' ? `<button class="btn btn-warning btn-sm" type="button" onclick="pindahKamarPasien('${row.no_rawat}', '${row.kd_kamar}', '${row.tgl_masuk}', '${row.jam_masuk}')" title="Pindah Kamar"><i class="ti ti-arrows-exchange"></i></button>` : ''}
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm ${btnErmClass} dropdown-toggle px-2 d-inline-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu ERM & Dokumen Klinis ${hasErm ? '(' + totalErmCount + ' Dokumen)' : ''}">
-                                            <i class="ti ti-notes"></i>${badgeBtn}
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="z-index: 1055;">
-                                            <li><h6 class="dropdown-header text-uppercase py-1"><i class="ti ti-heart-rate-monitor me-1"></i> Form Medis & ERM</h6></li>
-                                            <li>
-                                                <a class="dropdown-item py-1 fw-bold text-danger" href="/pemeriksaan/ranap/print/${row.no_rawat}" target="_blank">
-                                                    <span><i class="ti ti-printer text-danger me-2"></i> Cetak Lembar CPPT (PDF)</span>
-                                                </a>
-                                            </li>
-                                            <li><hr class="dropdown-divider my-1"></li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasIc ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaInformedConsent('${row.no_rawat}')">
-                                                    <span><i class="ti ti-file-certificate ${hasIc ? 'text-success' : 'text-primary'} me-2"></i> Informed Consent</span>
-                                                    ${hasIc ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${icCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPb ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaKajianPraBedah('${row.no_rawat}')">
-                                                    <span><i class="ti ti-cut ${hasPb ? 'text-success' : 'text-danger'} me-2"></i> Kajian Pra Bedah</span>
-                                                    ${hasPb ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${pbCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPa ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaKajianPraAnestesi('${row.no_rawat}')">
-                                                    <span><i class="ti ti-needle ${hasPa ? 'text-success' : 'text-info'} me-2"></i> Kajian Pra Anestesi</span>
-                                                    ${hasPa ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${paCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasMa ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaMonitoringAnestesi('${row.no_rawat}')">
-                                                    <span><i class="ti ti-activity-heartbeat ${hasMa ? 'text-success' : 'text-warning'} me-2"></i> Monitoring Anestesi</span>
-                                                    ${hasMa ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${maCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasSignin ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaPemantauanAnestesiBedah('${row.no_rawat}')">
-                                                    <span><i class="ti ti-report-medical ${hasSignin ? 'text-success' : 'text-indigo'} me-2"></i> Sign In & Pemantauan Fisiologi</span>
-                                                    ${hasSignin ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${signinCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li><hr class="dropdown-divider my-1"></li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center ${hasPp ? 'fw-bold text-success' : ''}" href="javascript:void(0)" onclick="bukaPerencanaanPemulangan('${row.no_rawat}')">
-                                                    <span><i class="ti ti-door-exit ${hasPp ? 'text-success' : 'text-teal'} me-2"></i> Perencanaan Pemulangan</span>
-                                                    ${hasPp ? `<span class="badge bg-success text-white rounded-pill ms-2 px-1 py-0" style="font-size: 0.7rem;"><i class="ti ti-check me-1" style="font-size: 0.65rem;"></i>${ppCount}</span>` : ''}
-                                                </a>
-                                            </li>
-                                            <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="penilaianAwalKeperawatanRanap('${row.no_rawat}')"><i class="ti ti-clipboard-check text-success me-2"></i> Kajian Awal Keperawatan</a></li>
-                                            <li><hr class="dropdown-divider my-1"></li>
-                                            <li><h6 class="dropdown-header text-uppercase py-1 text-muted fw-bold"><i class="ti ti-ambulance me-1"></i> Rujukan & Edukasi</h6></li>
-                                            <li>
-                                                <a class="dropdown-item py-1 d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="bukaPersetujuanRujukan('${row.no_rawat}')">
-                                                    <span><i class="ti ti-file-certificate text-danger me-2"></i> Persetujuan / Penolakan Rujukan</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    <button type="button" class="btn btn-sm ${btnErmClass} px-2 d-inline-flex align-items-center btn-open-erm-ranap-hub" data-no-rawat="${row.no_rawat}" title="Menu ERM & Dokumen Klinis ${hasErm ? '(' + totalErmCount + ' Dokumen)' : ''}">
+                                        <i class="ti ti-notes me-1"></i>ERM${badgeBtn}
+                                    </button>
                                 </div>`;
                         
                         return btn;
@@ -391,5 +376,148 @@
                 ]
             })
         }
+
+        let activeErmRanapNoRawat = null;
+
+        function buildErmRanapCategories(info) {
+            const c = info.counts || {};
+            return [
+                {
+                    title: 'Asesmen & Dokumen Utama Ranap',
+                    icon: 'ti-heart-rate-monitor',
+                    colorClass: 'text-primary',
+                    items: [
+                        { title: 'General Consent (Persetujuan Umum)', desc: 'Persetujuan umum perawatan & layanan', icon: 'ti-file-check', iconColor: 'text-blue', fn: 'bukaGeneralConsent', count: c.gc || 0 },
+                        { title: 'Kajian Awal Keperawatan', desc: 'Pengkajian awal keperawatan ranap', icon: 'ti-clipboard-check', iconColor: 'text-success', fn: 'penilaianAwalKeperawatanRanap', count: 0 },
+                        { title: 'Cetak Lembar CPPT (PDF)', desc: 'Cetak catatan perkembangan pasien', icon: 'ti-printer', iconColor: 'text-danger', href: `/pemeriksaan/ranap/print/${info.no_rawat}`, count: 0 },
+                    ]
+                },
+                {
+                    title: 'Tindakan & Prosedur Medis',
+                    icon: 'ti-cut',
+                    colorClass: 'text-secondary',
+                    items: [
+                        { title: 'Informed Consent', desc: 'Persetujuan / penolakan tindakan', icon: 'ti-file-certificate', iconColor: 'text-primary', fn: 'bukaInformedConsent', count: c.ic || 0 },
+                        { title: 'Kajian Pra Bedah', desc: 'Evaluasi sebelum tindakan bedah', icon: 'ti-cut', iconColor: 'text-danger', fn: 'bukaKajianPraBedah', count: c.pb || 0 },
+                        { title: 'Kajian Pra Anestesi', desc: 'Asesmen sebelum anestesi', icon: 'ti-needle', iconColor: 'text-info', fn: 'bukaKajianPraAnestesi', count: c.pa || 0 },
+                        { title: 'Monitoring Anestesi', desc: 'Laporan & pemantauan anestesi', icon: 'ti-activity-heartbeat', iconColor: 'text-warning', fn: 'bukaMonitoringAnestesi', count: c.ma || 0 },
+                        { title: 'Sign In & Pemantauan Fisiologi', desc: 'Checklist keselamatan bedah', icon: 'ti-report-medical', iconColor: 'text-indigo', fn: 'bukaPemantauanAnestesiBedah', count: c.signin || 0 },
+                    ]
+                },
+                {
+                    title: 'Pemulangan & Rujukan',
+                    icon: 'ti-door-exit',
+                    colorClass: 'text-teal',
+                    items: [
+                        { title: 'Perencanaan Pemulangan', desc: 'Discharge planning & edukasi pasien', icon: 'ti-door-exit', iconColor: 'text-teal', fn: 'bukaPerencanaanPemulangan', count: c.pp || 0 },
+                        { title: 'Persetujuan / Penolakan Rujukan', desc: 'Dokumen persetujuan rujukan', icon: 'ti-file-certificate', iconColor: 'text-danger', fn: 'bukaPersetujuanRujukan', count: 0 },
+                    ]
+                }
+            ];
+        }
+
+        function renderErmRanapHub(filterText = '') {
+            const info = ermRanapRowDataMap[activeErmRanapNoRawat];
+            if (!info) return;
+
+            const q = (filterText || '').toLowerCase().trim();
+            const categories = buildErmRanapCategories(info);
+            let html = '';
+
+            categories.forEach((cat) => {
+                const matched = cat.items.filter(item =>
+                    !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q)
+                );
+                if (!matched.length) return;
+
+                html += `<div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="ti ${cat.icon} ${cat.colorClass} me-2"></i>
+                        <span class="text-uppercase fw-bold small ${cat.colorClass}">${cat.title}</span>
+                    </div>
+                    <div class="row g-2">`;
+
+                matched.forEach((item) => {
+                    const isFilled = item.count > 0;
+                    const cardClass = isFilled ? 'border-success bg-success-lt' : 'bg-white';
+                    const iconColor = isFilled ? 'text-success' : item.iconColor;
+                    const badgeHtml = isFilled
+                        ? `<span class="badge bg-success text-white rounded-pill ms-2"><i class="ti ti-check me-1"></i>${item.count}</span>`
+                        : `<i class="ti ti-chevron-right text-muted ms-2"></i>`;
+
+                    const dataAttr = item.href
+                        ? `data-href="${item.href}"`
+                        : `data-fn="${item.fn}"`;
+
+                    html += `<div class="col-md-6">
+                        <div class="card card-sm erm-ranap-card-item ${cardClass} h-100" role="button" ${dataAttr}>
+                            <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center overflow-hidden">
+                                    <span class="avatar avatar-sm bg-white border me-2 flex-shrink-0">
+                                        <i class="ti ${item.icon} ${iconColor}" style="font-size: 1.15rem;"></i>
+                                    </span>
+                                    <div class="overflow-hidden">
+                                        <div class="fw-semibold text-truncate ${isFilled ? 'text-success' : 'text-dark'}">${item.title}</div>
+                                        <div class="text-muted small text-truncate">${item.desc}</div>
+                                    </div>
+                                </div>
+                                ${badgeHtml}
+                            </div>
+                        </div>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            });
+
+            if (!html) {
+                html = `<div class="text-center text-muted py-4">Tidak ada dokumen ERM yang cocok dengan pencarian.</div>`;
+            }
+
+            $('#ermRanapHubContainer').html(html);
+        }
+
+        $(document).on('click', '.btn-open-erm-ranap-hub', function() {
+            const noRawat = $(this).data('no-rawat');
+            const info = ermRanapRowDataMap[noRawat];
+            if (!info) return;
+
+            activeErmRanapNoRawat = noRawat;
+            $('#ermRanapHubPatientInfo').text(`${info.nm_pasien} (${info.no_rkm_medis}) • ${info.no_rawat} • ${info.bangsal}`);
+            $('#searchErmRanapMenu').val('');
+            renderErmRanapHub('');
+            $('#modalErmRanapHub').modal('show');
+        });
+
+        $(document).on('input', '#searchErmRanapMenu', function() {
+            renderErmRanapHub($(this).val());
+        });
+
+        $(document).on('click', '.erm-ranap-card-item', function() {
+            const href = $(this).data('href');
+            const fnName = $(this).data('fn');
+            const noRawat = activeErmRanapNoRawat;
+            $('#modalErmRanapHub').modal('hide');
+            if (href) {
+                window.open(href, '_blank');
+                return;
+            }
+            if (noRawat && fnName && typeof window[fnName] === 'function') {
+                setTimeout(() => window[fnName](noRawat), 150);
+            }
+        });
     </script>
+@endpush
+@push('style')
+    <style>
+        .erm-ranap-card-item {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+            cursor: pointer;
+        }
+        .erm-ranap-card-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border-color: #206bc4 !important;
+        }
+    </style>
 @endpush

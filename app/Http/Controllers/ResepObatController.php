@@ -433,6 +433,113 @@ class ResepObatController extends Controller
 		}
 	}
 
+	public function getTelaah(string $no_resep)
+	{
+		$resep = ResepObat::where('no_resep', $no_resep)->first();
+		if (!$resep) {
+			return response()->json(['success' => false, 'message' => 'Data resep tidak ditemukan'], 404);
+		}
+
+		return response()->json([
+			'success' => true,
+			'resep' => $resep,
+			'telaah' => $resep->telaahFarmasi,
+		]);
+	}
+
+	public function storeTelaah(Request $request)
+	{
+		$noResep = $request->input('no_resep');
+		if (empty($noResep)) {
+			return response()->json(['success' => false, 'message' => 'No. Resep wajib diisi'], 422);
+		}
+
+		$nip = $request->input('nip') ?: (session()->get('pegawai')->nik ?? session()->get('nik') ?? '-');
+		if (!DB::table('petugas')->where('nip', $nip)->exists()) {
+			$nip = DB::table('petugas')->where('nip', '-')->exists()
+				? '-'
+				: (DB::table('petugas')->value('nip') ?? '-');
+		}
+
+		$enumVal = fn ($v) => in_array($v, ['Ya', 'Tidak'], true) ? $v : 'Ya';
+		$ketVal = fn ($v) => mb_substr(trim((string) ($v ?? '-')) ?: '-', 0, 30);
+
+		$payload = [
+			'no_resep' => $noResep,
+			'resep_identifikasi_pasien' => $enumVal($request->input('resep_identifikasi_pasien')),
+			'resep_ket_identifikasi_pasien' => $ketVal($request->input('resep_ket_identifikasi_pasien')),
+			'resep_tepat_obat' => $enumVal($request->input('resep_tepat_obat')),
+			'resep_ket_tepat_obat' => $ketVal($request->input('resep_ket_tepat_obat')),
+			'resep_tepat_dosis' => $enumVal($request->input('resep_tepat_dosis')),
+			'resep_ket_tepat_dosis' => $ketVal($request->input('resep_ket_tepat_dosis')),
+			'resep_tepat_cara_pemberian' => $enumVal($request->input('resep_tepat_cara_pemberian')),
+			'resep_ket_tepat_cara_pemberian' => $ketVal($request->input('resep_ket_tepat_cara_pemberian')),
+			'resep_tepat_waktu_pemberian' => $enumVal($request->input('resep_tepat_waktu_pemberian')),
+			'resep_ket_tepat_waktu_pemberian' => $ketVal($request->input('resep_ket_tepat_waktu_pemberian')),
+			'resep_ada_tidak_duplikasi_obat' => $enumVal($request->input('resep_ada_tidak_duplikasi_obat')),
+			'resep_ket_ada_tidak_duplikasi_obat' => $ketVal($request->input('resep_ket_ada_tidak_duplikasi_obat')),
+			'resep_interaksi_obat' => $enumVal($request->input('resep_interaksi_obat')),
+			'resep_ket_interaksi_obat' => $ketVal($request->input('resep_ket_interaksi_obat')),
+			'resep_kontra_indikasi_obat' => $enumVal($request->input('resep_kontra_indikasi_obat')),
+			'resep_ket_kontra_indikasi_obat' => $ketVal($request->input('resep_ket_kontra_indikasi_obat')),
+			'obat_tepat_pasien' => $enumVal($request->input('obat_tepat_pasien')),
+			'obat_tepat_obat' => $enumVal($request->input('obat_tepat_obat')),
+			'obat_tepat_dosis' => $enumVal($request->input('obat_tepat_dosis')),
+			'obat_tepat_cara_pemberian' => $enumVal($request->input('obat_tepat_cara_pemberian')),
+			'obat_tepat_waktu_pemberian' => $enumVal($request->input('obat_tepat_waktu_pemberian')),
+			'nip' => $nip,
+		];
+
+		DB::beginTransaction();
+		try {
+			$exists = \App\Models\TelaahFarmasi::where('no_resep', $noResep)->exists();
+			$telaah = \App\Models\TelaahFarmasi::updateOrCreate(
+				['no_resep' => $noResep],
+				$payload
+			);
+
+			if ($exists) {
+				$this->updateSql(new \App\Models\TelaahFarmasi(), $payload, ['no_resep' => $noResep]);
+			} else {
+				$this->insertSql(new \App\Models\TelaahFarmasi(), $payload);
+			}
+
+			if ($request->boolean('selesaikan_penyerahan')) {
+				$penyerahan = [
+					'tgl_penyerahan' => date('Y-m-d'),
+					'jam_penyerahan' => date('H:i:s'),
+				];
+				ResepObat::where('no_resep', $noResep)->update($penyerahan);
+				$this->updateSql(new ResepObat(), $penyerahan, ['no_resep' => $noResep]);
+			}
+
+			DB::commit();
+
+			return response()->json([
+				'success' => true,
+				'message' => $request->boolean('selesaikan_penyerahan')
+					? 'Telaah obat disimpan & penyerahan resep selesai'
+					: 'Telaah resep & obat berhasil disimpan',
+				'data' => $telaah,
+			]);
+		} catch (\Throwable $e) {
+			DB::rollBack();
+			return response()->json([
+				'success' => false,
+				'message' => 'Gagal menyimpan telaah: ' . $e->getMessage(),
+			], 500);
+		}
+	}
+
+	public function printPenyerahan(string $no_resep)
+	{
+		$resep = ResepObat::where('no_resep', $no_resep)->firstOrFail();
+		$setting = Setting::first();
+		$telaah = $resep->telaahFarmasi;
+
+		return view('content.farmasi.resep.printPenyerahanObat', compact('resep', 'setting', 'telaah'));
+	}
+
 	public function isExist($no_rawat)
 	{
 		ResepObat::where('no_rawat', $no_rawat)->first();
