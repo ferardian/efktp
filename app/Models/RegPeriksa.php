@@ -162,6 +162,26 @@ class RegPeriksa extends Model
 		return $this->hasMany(\App\Models\PerencanaanPemulangan::class, 'no_rawat', 'no_rawat');
 	}
 
+	public function penilaianMedisRalan()
+	{
+		return $this->hasMany(\App\Models\PenilaianMedisRalan::class, 'no_rawat', 'no_rawat');
+	}
+
+	public function penilaianAwalKeperawatanRalan()
+	{
+		return $this->hasMany(\App\Models\PenilaianAwalKeperawatanRalan::class, 'no_rawat', 'no_rawat');
+	}
+
+	public function pengkajianPrimerAbcde()
+	{
+		return $this->hasMany(\App\Models\PengkajianPrimerAbcde::class, 'no_rawat', 'no_rawat');
+	}
+
+	public function persetujuanPenolakanRujukan()
+	{
+		return $this->hasMany(\App\Models\PersetujuanPenolakanRujukan::class, 'no_rawat', 'no_rawat');
+	}
+
 	public function scopeMaxByTanggal($query, string|null $tanggal)
 	{
 		$tanggal = $tanggal ? $tanggal : now()->format('Y-m-d');

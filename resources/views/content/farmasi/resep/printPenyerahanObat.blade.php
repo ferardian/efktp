@@ -6,7 +6,10 @@
     <style>
         @page { size: A4 portrait; margin: 12mm; }
         body { font-family: Arial, sans-serif; font-size: 11px; color: #111; margin: 18px; line-height: 1.35; }
-        .toolbar { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; margin-bottom: 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .toolbar { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; margin-bottom: 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .toolbar-actions { display: flex; align-items: center; gap: 6px; }
+        .btn-mode { background: #fff; color: #334155; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: 600; }
+        .btn-mode.active { background: #0f172a; color: #fff; border-color: #0f172a; }
         .btn-print { background: #206bc4; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .header { border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; text-align: center; }
         .header h2 { margin: 0; font-size: 14.5px; text-transform: uppercase; }
@@ -24,6 +27,18 @@
         .pio-grid span { font-size: 10.5px; }
         .sign-table { margin-top: 10px; }
         .sign-table td { width: 50%; text-align: center; vertical-align: top; }
+        .resep-box { border: 1px solid #333; padding: 8px 12px 10px; margin-bottom: 8px; }
+        .resep-heading { text-align: center; font-weight: bold; font-size: 12.5px; letter-spacing: 1px; margin-bottom: 6px; }
+        .resep-item { border-bottom: 1px solid #333; padding: 4px 0 5px; }
+        .resep-item:last-child { border-bottom: none; padding-bottom: 2px; }
+        .resep-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+        .resep-left { display: flex; align-items: baseline; gap: 10px; flex: 1; }
+        .resep-r { font-weight: bold; font-size: 12px; min-width: 18px; }
+        .resep-name { font-weight: 600; font-size: 11.5px; }
+        .resep-qty { font-weight: 600; white-space: nowrap; text-align: right; min-width: 85px; }
+        .resep-signa { margin-left: 28px; margin-top: 2px; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+        .resep-signa-dash { display: inline-block; width: 52px; border-bottom: 1.5px dashed #333; height: 1px; }
+        .resep-komposisi { margin-left: 28px; font-size: 9.5px; color: #444; margin-top: 1px; }
         @media print {
             .no-print { display: none !important; }
             body { margin: 0; }
@@ -31,10 +46,16 @@
     </style>
 </head>
 <body>
+    @if(!request()->boolean('embed'))
     <div class="toolbar no-print">
-        <span>Preview Formulir Telaah &amp; Penyerahan Obat — <strong>{{ $resep->no_resep }}</strong></span>
-        <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+        <span>Preview Formulir (Model Gabung 1 Halaman) — <strong>{{ $resep->no_resep }}</strong></span>
+        <div class="toolbar-actions">
+            <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep) }}" class="btn-mode active">Model 1: Gabung (1 Hal)</a>
+            <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep . '?model=pisah') }}" class="btn-mode">Model 2: Terpisah (3 Hal)</a>
+            <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
     </div>
+    @endif
 
     <div class="header">
         <h2>{{ $setting->nama_instansi ?? 'FASILITAS PELAYANAN KESEHATAN' }}</h2>
@@ -42,7 +63,7 @@
         <p>Telp: {{ $setting->kontak ?? '-' }} | Email: {{ $setting->email ?? '-' }}</p>
     </div>
 
-    <div class="title">FORMULIR TELAAH RESEP, TELAAH OBAT &amp; PENYERAHAN OBAT</div>
+    <div class="title">FORMULIR RESEP, TELAAH &amp; PENYERAHAN OBAT</div>
 
     <table class="info">
         <tr>
@@ -71,47 +92,51 @@
         </tr>
     </table>
 
-    {{-- DAFTAR OBAT --}}
+    {{-- DAFTAR OBAT (FORMAT RESEP R/) --}}
     <div class="section-title">DAFTAR OBAT YANG DISERAHKAN</div>
-    <table class="bordered">
-        <thead>
-            <tr>
-                <th style="width: 28px;" class="text-center">No</th>
-                <th>Nama Obat / Racikan</th>
-                <th style="width: 85px;" class="text-right">Jumlah</th>
-                <th>Aturan Pakai</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $no = 1; @endphp
-            @foreach($resep->resepDokter as $rd)
-                <tr>
-                    <td class="text-center">{{ $no++ }}</td>
-                    <td>{{ $rd->obat->nama_brng ?? $rd->kode_brng }}</td>
-                    <td class="text-right">{{ $rd->jml }} {{ $rd->obat->satuan->satuan ?? '' }}</td>
-                    <td>{{ $rd->aturan_pakai ?: '-' }}</td>
-                </tr>
-            @endforeach
-            @foreach($resep->resepRacikan as $rr)
-                <tr>
-                    <td class="text-center">{{ $no++ }}</td>
-                    <td>
-                        <strong>{{ $rr->nama_racik }}</strong> ({{ $rr->metode->nm_racik ?? 'Racikan' }})
-                        @if($rr->detail && $rr->detail->count())
-                            <div style="font-size: 9.5px; color: #444;">
-                                Komposisi: {{ $rr->detail->map(fn($d) => ($d->obat->nama_brng ?? $d->kode_brng) . ' (' . $d->jml . ')')->implode(', ') }}
-                            </div>
-                        @endif
-                    </td>
-                    <td class="text-right">{{ $rr->jml_dr }}</td>
-                    <td>{{ $rr->aturan_pakai ?: '-' }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+    <div class="resep-box">
+        <div class="resep-heading">RESEP</div>
+        @foreach($resep->resepDokter as $rd)
+            <div class="resep-item">
+                <div class="resep-row">
+                    <div class="resep-left">
+                        <span class="resep-r">R/</span>
+                        <span class="resep-name">{{ $rd->obat->nama_brng ?? $rd->kode_brng }}</span>
+                    </div>
+                    <div class="resep-qty">{{ $rd->jml }} {{ $rd->obat->satuan->satuan ?? '' }}</div>
+                </div>
+                <div class="resep-signa">
+                    <span>S</span>
+                    <span class="resep-signa-dash"></span>
+                    <span><strong>{{ $rd->aturan_pakai ?: '-' }}</strong></span>
+                </div>
+            </div>
+        @endforeach
+        @foreach($resep->resepRacikan as $rr)
+            <div class="resep-item">
+                <div class="resep-row">
+                    <div class="resep-left">
+                        <span class="resep-r">R/</span>
+                        <span class="resep-name">{{ $rr->nama_racik }} <small style="font-weight: normal;">({{ $rr->metode->nm_racik ?? 'Racikan' }})</small></span>
+                    </div>
+                    <div class="resep-qty">{{ $rr->jml_dr }} {{ $rr->metode->nm_racik ?? '' }}</div>
+                </div>
+                @if($rr->detail && $rr->detail->count())
+                    <div class="resep-komposisi">
+                        Komposisi: {{ $rr->detail->map(fn($d) => ($d->obat->nama_brng ?? $d->kode_brng) . ' (' . $d->jml . ')')->implode(', ') }}
+                    </div>
+                @endif
+                <div class="resep-signa">
+                    <span>S</span>
+                    <span class="resep-signa-dash"></span>
+                    <span><strong>{{ $rr->aturan_pakai ?: '-' }}</strong></span>
+                </div>
+            </div>
+        @endforeach
+    </div>
 
-    {{-- TAHAP 1: TELAAH RESEP --}}
-    <div class="section-title">TAHAP 1 — TELAAH RESEP (SAAT RESEP DITERIMA / DIVALIDASI)</div>
+    {{-- TELAAH RESEP --}}
+    <div class="section-title">TELAAH RESEP (SAAT RESEP DITERIMA / DIVALIDASI)</div>
     @php
         $rLeft = [
             ['resep_identifikasi_pasien', 'resep_ket_identifikasi_pasien', '1. Kejelasan Identitas Pasien'],
@@ -155,8 +180,8 @@
         </tbody>
     </table>
 
-    {{-- TAHAP 2: TELAAH OBAT (5 BENAR) --}}
-    <div class="section-title">TAHAP 2 — TELAAH OBAT / 5 BENAR (SEBELUM OBAT DISERAHKAN)</div>
+    {{-- TELAAH OBAT (5 BENAR) --}}
+    <div class="section-title">TELAAH OBAT / 5 BENAR (SEBELUM OBAT DISERAHKAN)</div>
     @php
         $oItems = [
             ['obat_tepat_pasien', '1. Benar Pasien'],
@@ -183,16 +208,17 @@
         </tbody>
     </table>
 
-    {{-- TAHAP 3: BUKTI PENYERAHAN & PIO --}}
-    <div class="section-title">TAHAP 3 — BUKTI PENYERAHAN OBAT &amp; PEMBERIAN INFORMASI OBAT (PIO)</div>
+    {{-- BUKTI PENYERAHAN & PIO --}}
+    @php $sudahSerah = $resep->tgl_penyerahan && $resep->tgl_penyerahan !== '0000-00-00'; $pioMark = $sudahSerah ? '☑' : '☐'; @endphp
+    <div class="section-title">BUKTI PENYERAHAN OBAT &amp; PEMBERIAN INFORMASI OBAT (PIO)</div>
     <div class="pio-box">
         <div><strong>Informasi yang Telah Disampaikan kepada Pasien / Keluarga:</strong></div>
         <div class="pio-grid">
-            <span>☑ Nama &amp; Kegunaan/Indikasi Obat</span>
-            <span>☑ Dosis &amp; Cara Pemakaian</span>
-            <span>☑ Waktu &amp; Lama Pemberian</span>
-            <span>☑ Cara Penyimpanan Obat</span>
-            <span>☑ Kemungkinan Efek Samping / Kontraindikasi</span>
+            <span>{{ $pioMark }} Nama &amp; Kegunaan/Indikasi Obat</span>
+            <span>{{ $pioMark }} Dosis &amp; Cara Pemakaian</span>
+            <span>{{ $pioMark }} Waktu &amp; Lama Pemberian</span>
+            <span>{{ $pioMark }} Cara Penyimpanan Obat</span>
+            <span>{{ $pioMark }} Kemungkinan Efek Samping / Kontraindikasi</span>
         </div>
         <div style="font-size: 10px; color: #333;">
             <em>Dengan menandatangani formulir ini, pasien/keluarga menyatakan telah menerima obat dalam jumlah dan kondisi baik serta memahami informasi penggunaan obat yang diberikan.</em>

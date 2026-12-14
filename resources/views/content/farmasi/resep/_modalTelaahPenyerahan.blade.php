@@ -17,9 +17,9 @@
                 <div class="card mb-3">
                     <div class="card-header py-2 d-flex justify-content-between align-items-center">
                         <span class="fw-semibold"><i class="ti ti-pill me-1"></i> Daftar Obat dalam Resep</span>
-                        <a href="#" target="_blank" id="btnPreviewFormPenyerahan" class="btn btn-sm btn-outline-info">
+                        <button type="button" id="btnPreviewFormPenyerahan" class="btn btn-sm btn-outline-info" onclick="openPreviewFormPenyerahan($('#telaah_no_resep').val())">
                             <i class="ti ti-printer me-1"></i> Preview / Cetak Form Penyerahan
-                        </a>
+                        </button>
                     </div>
                     <div class="table-responsive" style="max-height: 170px; overflow-y: auto;">
                         <table class="table table-sm table-bordered mb-0" id="tabelTelaahObatList">
@@ -145,9 +145,9 @@
                 </form>
             </div>
             <div class="modal-footer py-2">
-                <a href="#" target="_blank" id="btnFooterPreviewFormPenyerahan" class="btn btn-outline-info me-auto">
+                <button type="button" id="btnFooterPreviewFormPenyerahan" class="btn btn-outline-info me-auto" onclick="openPreviewFormPenyerahan($('#telaah_no_resep').val())">
                     <i class="ti ti-printer me-1"></i> Preview / Cetak Form Penyerahan
-                </a>
+                </button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 <button type="button" class="btn btn-outline-primary" id="btnSimpanTelaahOnly">
                     <i class="ti ti-device-floppy me-1"></i> Simpan Telaah
@@ -259,5 +259,67 @@
 
     $('#btnSimpanTelaahOnly').on('click', () => submitTelaahFarmasi(false));
     $('#btnSimpanTelaahSerahkan').on('click', () => submitTelaahFarmasi(true));
+
+    let previewFormNoResep = '';
+    let previewFormModel = 'gabung';
+
+    function openPreviewFormPenyerahan(no_resep, model = null) {
+        if (!no_resep) return;
+        previewFormNoResep = no_resep;
+        if (model) previewFormModel = model;
+
+        const baseUrl = `{{ url('/farmasi/resep/penyerahan/print') }}/${encodeURIComponent(no_resep)}`;
+        const url = previewFormModel === 'pisah' ? `${baseUrl}?model=pisah&embed=1` : `${baseUrl}?embed=1`;
+
+        $('#previewFormNoResepLabel').text(no_resep);
+        $('#btnPreviewModelGabung')
+            .toggleClass('btn-primary text-white', previewFormModel === 'gabung')
+            .toggleClass('btn-outline-secondary', previewFormModel !== 'gabung');
+        $('#btnPreviewModelPisah')
+            .toggleClass('btn-primary text-white', previewFormModel === 'pisah')
+            .toggleClass('btn-outline-secondary', previewFormModel !== 'pisah');
+
+        $('#iframePreviewFormPenyerahan').attr('src', url);
+        $('#modalPreviewFormPenyerahan').modal('show');
+    }
+
+    function printIframeFormPenyerahan() {
+        const iframe = document.getElementById('iframePreviewFormPenyerahan');
+        if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+        }
+    }
 </script>
+
+{{-- MODAL IN-PAGE PREVIEW FORM PENYERAHAN OBAT --}}
+<div class="modal fade" id="modalPreviewFormPenyerahan" tabindex="-1" style="z-index: 1065;" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 960px;">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-light py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="ti ti-file-text text-primary" style="font-size: 1.2rem;"></i>
+                    <h5 class="modal-title mb-0">Preview Form Penyerahan &amp; Telaah — <span id="previewFormNoResepLabel" class="text-primary">-</span></h5>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-primary text-white" id="btnPreviewModelGabung" onclick="openPreviewFormPenyerahan(previewFormNoResep, 'gabung')">
+                            Model 1: Gabung (1 Hal)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnPreviewModelPisah" onclick="openPreviewFormPenyerahan(previewFormNoResep, 'pisah')">
+                            Model 2: Terpisah (3 Hal)
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-success" onclick="printIframeFormPenyerahan()">
+                        <i class="ti ti-printer me-1"></i> Cetak / PDF
+                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-secondary-lt" style="height: 78vh;">
+                <iframe id="iframePreviewFormPenyerahan" src="about:blank" style="width: 100%; height: 100%; border: none; background: #fff;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
 @endpush

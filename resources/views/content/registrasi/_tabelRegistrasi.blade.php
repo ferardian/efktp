@@ -259,6 +259,12 @@
                             let classBtnPemerisksaan = hasPemeriksaan ? 'btn-success' : 'btn-outline-primary';
 
                             const gcCount = Number(row.surat_persetujuan_umum_count || (row.surat_persetujuan_umum ? row.surat_persetujuan_umum.length : 0));
+                            const medisRalanCount = Number(row.penilaian_medis_ralan_count || 0);
+                            const kepRalanCount = Number(row.penilaian_awal_keperawatan_ralan_count || 0);
+                            const triaseUgdCount = Number(row.triase_ugd_count || 0);
+                            const primerCount = Number(row.pengkajian_primer_abcde_count || 0);
+                            const rmIgdCount = Number(row.triase_igd_count || 0) + Number(row.penilaian_medis_igd_count || 0);
+                            const rujukanCount = Number(row.persetujuan_penolakan_rujukan_count || 0);
                             const icCount = Number(row.persetujuan_penolakan_tindakan_count || (row.persetujuan_penolakan_tindakan ? row.persetujuan_penolakan_tindakan.length : 0));
                             const pbCount = Number(row.penilaian_pre_operasi_count || (row.penilaian_pre_operasi ? row.penilaian_pre_operasi.length : 0));
                             const paCount = Number(row.penilaian_pre_anestesi_count || (row.penilaian_pre_anestesi ? row.penilaian_pre_anestesi.length : 0));
@@ -273,7 +279,7 @@
                             const hasSignin = signinCount > 0;
                             const hasPp = ppCount > 0;
 
-                            const totalErmCount = gcCount + icCount + pbCount + paCount + maCount + signinCount + ppCount;
+                            const totalErmCount = gcCount + medisRalanCount + kepRalanCount + triaseUgdCount + primerCount + (rmIgdCount > 0 ? 1 : 0) + rujukanCount + icCount + pbCount + paCount + maCount + signinCount + ppCount;
                             const hasErm = totalErmCount > 0;
 
                             let btnErmClass = 'btn-outline-secondary';
@@ -291,6 +297,12 @@
                                 nm_dokter: (row.dokter && row.dokter.nm_dokter) ? row.dokter.nm_dokter : '-',
                                 counts: {
                                     gc: gcCount,
+                                    medisRalan: medisRalanCount,
+                                    kepRalan: kepRalanCount,
+                                    triaseUgd: triaseUgdCount,
+                                    primer: primerCount,
+                                    rmIgd: rmIgdCount > 0 ? 1 : 0,
+                                    rujukan: rujukanCount,
                                     ic: icCount,
                                     pb: pbCount,
                                     pa: paCount,
@@ -542,8 +554,8 @@
                 colorClass: 'text-primary',
                 items: [
                     { title: 'General Consent (Persetujuan Umum)', desc: 'Persetujuan umum perawatan & layanan', icon: 'ti-file-check', iconColor: 'text-blue', fn: 'bukaGeneralConsent', count: c.gc || 0 },
-                    { title: 'Penilaian Awal Medis Umum', desc: 'Asesmen medis awal dokter', icon: 'ti-stethoscope', iconColor: 'text-teal', fn: 'penilaianMedisRalan', count: 0 },
-                    { title: 'Penilaian Awal Keperawatan', desc: 'Skrining & pengkajian perawat', icon: 'ti-clipboard-check', iconColor: 'text-primary', fn: 'penilaianAwalKeperawatan', count: 0 },
+                    { title: 'Penilaian Awal Medis Umum', desc: 'Asesmen medis awal dokter', icon: 'ti-stethoscope', iconColor: 'text-teal', fn: 'penilaianMedisRalan', count: c.medisRalan || 0 },
+                    { title: 'Penilaian Awal Keperawatan', desc: 'Skrining & pengkajian perawat', icon: 'ti-clipboard-check', iconColor: 'text-primary', fn: 'penilaianAwalKeperawatan', count: c.kepRalan || 0 },
                 ]
             };
 
@@ -553,9 +565,9 @@
                 icon: 'ti-ambulance',
                 colorClass: 'text-danger',
                 items: [
-                    { title: 'Triase Pasien UGD (Klinik)', desc: 'Penilaian triase kegawatdaruratan', icon: 'ti-heartbeat', iconColor: 'text-danger', fn: 'openTriaseUgd', count: 0 },
-                    { title: 'Pengkajian Primer A-B-C-D-E', desc: 'Airway, Breathing, Circulation, Disability', icon: 'ti-emergency-bed', iconColor: 'text-danger', fn: 'openPengkajianPrimer', count: 0 },
-                    { title: 'Triase & Asesmen Medis IGD', desc: 'Rekam medis terpadu IGD', icon: 'ti-report-medical', iconColor: 'text-danger', fn: 'openRmIgd', count: 0 },
+                    { title: 'Triase Pasien UGD (Klinik)', desc: 'Penilaian triase kegawatdaruratan', icon: 'ti-heartbeat', iconColor: 'text-danger', fn: 'openTriaseUgd', count: c.triaseUgd || 0 },
+                    { title: 'Pengkajian Primer A-B-C-D-E', desc: 'Airway, Breathing, Circulation, Disability', icon: 'ti-emergency-bed', iconColor: 'text-danger', fn: 'openPengkajianPrimer', count: c.primer || 0 },
+                    { title: 'Triase & Asesmen Medis IGD', desc: 'Rekam medis terpadu IGD', icon: 'ti-report-medical', iconColor: 'text-danger', fn: 'openRmIgd', count: c.rmIgd || 0 },
                 ]
             };
 
@@ -580,7 +592,7 @@
                 colorClass: 'text-teal',
                 items: [
                     { title: 'Perencanaan Pemulangan', desc: 'Discharge planning & edukasi pasien', icon: 'ti-door-exit', iconColor: 'text-teal', fn: 'bukaPerencanaanPemulangan', count: c.pp || 0 },
-                    { title: 'Persetujuan / Penolakan Rujukan', desc: 'Dokumen persetujuan rujukan', icon: 'ti-file-certificate', iconColor: 'text-danger', fn: 'bukaPersetujuanRujukan', count: 0 },
+                    { title: 'Persetujuan / Penolakan Rujukan', desc: 'Dokumen persetujuan rujukan', icon: 'ti-file-certificate', iconColor: 'text-danger', fn: 'bukaPersetujuanRujukan', count: c.rujukan || 0 },
                 ]
             };
 
@@ -615,7 +627,7 @@
                     const cardClass = isFilled ? 'border-success bg-success-lt' : 'bg-white';
                     const iconColor = isFilled ? 'text-success' : item.iconColor;
                     const badgeHtml = isFilled
-                        ? `<span class="badge bg-success text-white rounded-pill ms-2"><i class="ti ti-check me-1"></i>${item.count}</span>`
+                        ? `<span class="badge bg-success text-white rounded-pill ms-2 d-inline-flex align-items-center justify-content-center gap-1" style="line-height: 1;"><i class="ti ti-check" style="font-size: 0.75rem;"></i><span>${item.count}</span></span>`
                         : `<i class="ti ti-chevron-right text-muted ms-2"></i>`;
 
                     html += `<div class="col-md-6">

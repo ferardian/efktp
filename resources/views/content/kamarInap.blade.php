@@ -442,7 +442,7 @@
                     const cardClass = isFilled ? 'border-success bg-success-lt' : 'bg-white';
                     const iconColor = isFilled ? 'text-success' : item.iconColor;
                     const badgeHtml = isFilled
-                        ? `<span class="badge bg-success text-white rounded-pill ms-2"><i class="ti ti-check me-1"></i>${item.count}</span>`
+                        ? `<span class="badge bg-success text-white rounded-pill ms-2 d-inline-flex align-items-center justify-content-center gap-1" style="line-height: 1;"><i class="ti ti-check" style="font-size: 0.75rem;"></i><span>${item.count}</span></span>`
                         : `<i class="ti ti-chevron-right text-muted ms-2"></i>`;
 
                     const dataAttr = item.href

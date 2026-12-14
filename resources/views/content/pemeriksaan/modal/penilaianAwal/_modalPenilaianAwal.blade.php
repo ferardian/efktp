@@ -1,7 +1,7 @@
 <div class="modal modal-blur fade" id="modalPenilaianAwalKeperawatan" tabindex="-1" aria-modal="false" role="dialog" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content rounded-3 shadow-lg border-0">
-            <div class="modal-header bg-primary text-white py-3">
+            <div class="modal-header bg-primary text-white py-2">
                 <h5 class="modal-title m-0 text-white font-weight-bold">
                     <i class="ti ti-report-medical me-2"></i>Penilaian Awal Keperawatan Rawat Jalan Umum
                 </h5>
@@ -9,80 +9,75 @@
             </div>
 
             <!-- Patient Overview Header -->
-            <div class="px-4 py-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="px-3 py-2 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-md bg-blue-lt rounded-circle"><i class="ti ti-user font-size-1-5"></i></span>
+                    <span class="avatar avatar-sm bg-blue-lt rounded-circle"><i class="ti ti-user"></i></span>
                     <div>
-                        <div class="font-weight-bold text-dark" id="ralan_lbl_nm_pasien">-</div>
-                        <div class="small text-muted" id="ralan_lbl_no_rawat">-</div>
+                        <div class="fw-bold text-dark lh-sm" id="ralan_lbl_nm_pasien">-</div>
+                        <div class="small text-muted lh-sm" id="ralan_lbl_no_rawat">-</div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-4 flex-wrap">
+                <div class="d-flex align-items-center gap-3 flex-wrap small">
                     <div>
-                        <div class="small text-muted">No. Rekam Medis</div>
-                        <div class="font-weight-bold text-dark" id="ralan_lbl_no_rm">-</div>
+                        <span class="text-muted">No. RM:</span>
+                        <span class="fw-bold text-dark" id="ralan_lbl_no_rm">-</span>
                     </div>
                     <div>
-                        <div class="small text-muted">Tanggal Lahir / Umur</div>
-                        <div class="font-weight-bold text-dark" id="ralan_lbl_tgl_lahir">-</div>
+                        <span class="text-muted">Tgl Lahir/Umur:</span>
+                        <span class="fw-bold text-dark" id="ralan_lbl_tgl_lahir">-</span>
                     </div>
                     <div>
-                        <div class="small text-muted">Agama / Bahasa</div>
-                        <div class="font-weight-bold text-dark" id="ralan_lbl_agama_bahasa">-</div>
+                        <span class="text-muted">Agama/Bahasa:</span>
+                        <span class="fw-bold text-dark" id="ralan_lbl_agama_bahasa">-</span>
                     </div>
                 </div>
             </div>
 
             <div class="modal-body p-0">
-                <!-- Status Alert Bar if already saved -->
-                <div class="alert alert-success d-none m-3 border-0" role="alert" id="alertPenilaian">
-                    <div class="d-flex align-items-center">
-                        <i class="ti ti-circle-check font-size-1-5 me-2"></i>
-                        <div>
-                            <h4 class="alert-title m-0">Asesmen ini sudah pernah disimpan!</h4>
-                            <div class="text-secondary small">Terakhir diperbarui pada: <b id="tgl_penilaian">-</b> oleh <b id="user_penilaian">-</b></div>
-                        </div>
-                    </div>
+                <!-- Compact Saved Status Bar -->
+                <div class="d-none px-3 py-1 bg-success-lt text-success border-bottom small" id="alertPenilaian">
+                    <i class="ti ti-circle-check me-1"></i>
+                    <span><strong>Asesmen sudah tersimpan</strong> — Terakhir diperbarui: <b id="tgl_penilaian">-</b> oleh <b id="user_penilaian">-</b></span>
                 </div>
 
                 <!-- Navigation Tabs -->
                 <div class="card border-0">
                     <div class="card-header p-0">
-                        <ul class="nav nav-tabs card-header-tabs m-0 border-bottom-0 bg-light" id="tabsPenilaianRalan" role="tablist">
+                        <ul class="nav nav-tabs card-header-tabs m-0 border-bottom-0 bg-light flex-nowrap overflow-x-auto" id="tabsPenilaianRalan" role="tablist" style="font-size: 0.78rem; white-space: nowrap;">
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-umum" class="nav-link active py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-activity me-1"></i> I. Keadaan Umum & TTV
+                                <a href="#tab-ralan-umum" class="nav-link active py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-activity me-1"></i>I. Keadaan Umum &amp; TTV <span class="tab-status-dot ms-1" data-tab="#tab-ralan-umum"></span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-nutrisi" class="nav-link py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-scale me-1"></i> II & III. Nutrisi & Fungsional
+                                <a href="#tab-ralan-nutrisi" class="nav-link py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-scale me-1"></i>II &amp; III. Nutrisi &amp; Fungsional <span class="tab-status-dot ms-1" data-tab="#tab-ralan-nutrisi"></span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-psiko" class="nav-link py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-users me-1"></i> IV. Psikosial & Budaya
+                                <a href="#tab-ralan-psiko" class="nav-link py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-users me-1"></i>IV. Psikosial &amp; Budaya <span class="tab-status-dot ms-1" data-tab="#tab-ralan-psiko"></span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-jatuh" class="nav-link py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-alert-triangle me-1"></i> V. Resiko Jatuh
+                                <a href="#tab-ralan-jatuh" class="nav-link py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-alert-triangle me-1"></i>V. Resiko Jatuh <span class="tab-status-dot ms-1" data-tab="#tab-ralan-jatuh"></span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-gizi-nyeri" class="nav-link py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-heart-rate-monitor me-1"></i> VI & VII. Gizi & Nyeri
+                                <a href="#tab-ralan-gizi-nyeri" class="nav-link py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-heart-rate-monitor me-1"></i>VI &amp; VII. Gizi &amp; Nyeri <span class="tab-status-dot ms-1" data-tab="#tab-ralan-gizi-nyeri"></span>
                                 </a>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <a href="#tab-ralan-asuhan" class="nav-link py-3 px-3 text-dark font-weight-bold" data-bs-toggle="tab" role="tab">
-                                    <i class="ti ti-clipboard-list me-1"></i> VIII. Masalah & Rencana
+                                <a href="#tab-ralan-asuhan" class="nav-link py-2 px-2 text-dark fw-semibold" data-bs-toggle="tab" role="tab">
+                                    <i class="ti ti-clipboard-list me-1"></i>VIII. Masalah &amp; Rencana <span class="tab-status-dot ms-1" data-tab="#tab-ralan-asuhan"></span>
                                 </a>
                             </li>
                         </ul>
                     </div>
 
-                    <form action="" id="formPenilaianAwalKeperawatan" class="tab-content card-body p-4">
+                    <form action="" id="formPenilaianAwalKeperawatan" class="tab-content card-body p-3">
                         <input type="hidden" id="kep_ralan_no_rawat" name="no_rawat">
                         <input type="hidden" id="kep_ralan_tanggal" name="tanggal">
                         <input type="hidden" id="kep_ralan_nip" name="nip" value="{{ session()->get('pegawai')->nik ?? '' }}">
@@ -563,7 +558,12 @@
                                     <div class="card border rounded-2 h-100">
                                         <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
                                             <h4 class="font-weight-bold text-dark m-0"><i class="ti ti-check-box text-primary me-1"></i> Masalah Keperawatan</h4>
-                                            <span class="badge bg-blue-lt" id="count_masalah">0 dipilih</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="openModalKelolaMasterKeperawatan('masalah')" title="Tambah / Edit Master Masalah &amp; Rencana">
+                                                    <i class="ti ti-settings me-1"></i>Kelola Master
+                                                </button>
+                                                <span class="badge bg-blue-lt" id="count_masalah">0 dipilih</span>
+                                            </div>
                                         </div>
                                         <div class="p-2 border-bottom">
                                             <input type="text" class="form-control form-control-sm" id="cari_masalah" placeholder="Filter masalah keperawatan..." onkeyup="filterMasalahKeperawatan()">
@@ -579,10 +579,16 @@
                                     <div class="card border rounded-2 h-100">
                                         <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
                                             <h4 class="font-weight-bold text-dark m-0"><i class="ti ti-list-check text-success me-1"></i> Rencana Keperawatan</h4>
-                                            <span class="badge bg-green-lt" id="count_rencana">0 dipilih</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="btnToggleSemuaRencana" onclick="toggleShowAllRencana()" title="Tampilkan semua rencana tanpa filter masalah">
+                                                    Semua
+                                                </button>
+                                                <span class="badge bg-green-lt" id="count_rencana">0 dipilih</span>
+                                            </div>
                                         </div>
                                         <div class="p-2 border-bottom">
                                             <input type="text" class="form-control form-control-sm" id="cari_rencana" placeholder="Filter rencana keperawatan..." onkeyup="filterRencanaKeperawatan()">
+                                            <div class="text-muted mt-1" id="info_filter_rencana" style="font-size: 0.72rem;">Menampilkan semua rencana (pilih masalah di kiri untuk memfilter otomatis)</div>
                                         </div>
                                         <div class="card-body p-2" style="max-height: 280px; overflow-y: auto;" id="container_rencana_keperawatan">
                                             <div class="text-muted small p-2 text-center">Memuat data rencana keperawatan...</div>
@@ -613,6 +619,12 @@
                     </button>
                 </div>
                 <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary" id="btnPrevTabKep" onclick="stepTabPenilaian(-1)">
+                        <i class="ti ti-arrow-left me-1"></i> Sebelumnya
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="btnNextTabKep" onclick="stepTabPenilaian(1)">
+                        Lanjut <i class="ti ti-arrow-right ms-1"></i>
+                    </button>
                     <button type="button" class="btn btn-outline-primary d-none" id="btnCetak" onclick="printPenilaianAwalKeperawatan()">
                         <i class="ti ti-printer me-1"></i> Cetak PDF
                     </button>
@@ -698,19 +710,30 @@
                 let htmlR = '<div class="list-group list-group-flush">';
                 masterRencanaData.forEach((r) => {
                     const isChecked = selectedRencana.includes(r.kode_rencana) ? 'checked' : '';
+                    const safeText = $('<div>').text(r.rencana_keperawatan || '').html();
                     htmlR += `
-                        <label class="list-group-item py-2 px-2 d-flex align-items-center gap-2 item-rencana" data-text="${r.rencana_keperawatan.toLowerCase()}">
+                        <label class="list-group-item py-2 px-2 d-flex align-items-center gap-2 item-rencana" data-kode-masalah="${r.kode_masalah}" data-text="${(r.rencana_keperawatan || '').toLowerCase()}">
                             <input class="form-check-input m-0 check-rencana" type="checkbox" name="kode_rencana[]" value="${r.kode_rencana}" ${isChecked} onchange="updateCountsMasalahRencana()">
                             <span class="small font-weight-bold">[${r.kode_rencana}]</span>
-                            <span class="small flex-fill">${r.rencana_keperawatan}</span>
+                            <span class="small flex-fill">${safeText}</span>
                         </label>
                     `;
                 });
-                htmlR += '</div>';
+                htmlR += '</div><div id="emptyRencanaFilter" class="text-muted small p-3 text-center d-none">Belum ada rencana untuk masalah yang dipilih. <a href="javascript:void(0)" onclick="openModalKelolaMasterKeperawatan(\'rencana\')">Tambah di Kelola Master</a></div>';
                 containerRencana.html(htmlR);
             }
 
             updateCountsMasalahRencana();
+        }
+
+        let showAllRencanaMode = false;
+
+        function toggleShowAllRencana() {
+            showAllRencanaMode = !showAllRencanaMode;
+            $('#btnToggleSemuaRencana')
+                .toggleClass('btn-secondary text-white', showAllRencanaMode)
+                .toggleClass('btn-outline-secondary', !showAllRencanaMode);
+            filterRencanaKeperawatan();
         }
 
         function updateCountsMasalahRencana() {
@@ -718,22 +741,46 @@
             const countR = $('.check-rencana:checked').length;
             $('#count_masalah').text(`${countM} dipilih`);
             $('#count_rencana').text(`${countR} dipilih`);
+            filterRencanaKeperawatan();
         }
 
         function filterMasalahKeperawatan() {
-            const query = $('#cari_masalah').val().toLowerCase();
+            const query = ($('#cari_masalah').val() || '').toLowerCase();
             $('.item-masalah').each(function () {
                 const text = $(this).data('text') || '';
-                $(this).toggle(text.indexOf(query) > -1);
+                $(this).toggleClass('d-none', text.indexOf(query) === -1);
             });
         }
 
         function filterRencanaKeperawatan() {
-            const query = $('#cari_rencana').val().toLowerCase();
+            const query = ($('#cari_rencana').val() || '').toLowerCase();
+            const checkedMasalah = $('.check-masalah:checked').map(function () {
+                return String($(this).val());
+            }).get();
+
+            const filterByMasalah = !showAllRencanaMode && checkedMasalah.length > 0;
+            let visibleCount = 0;
+
             $('.item-rencana').each(function () {
-                const text = $(this).data('text') || '';
-                $(this).toggle(text.indexOf(query) > -1);
+                const $el = $(this);
+                const text = $el.data('text') || '';
+                const kodeMasalah = String($el.data('kode-masalah') || '');
+                const isChecked = $el.find('.check-rencana').is(':checked');
+
+                const matchText = text.indexOf(query) > -1;
+                const matchMasalah = !filterByMasalah || checkedMasalah.includes(kodeMasalah) || isChecked;
+                const show = matchText && matchMasalah;
+
+                $el.toggleClass('d-none', !show);
+                if (show) visibleCount++;
             });
+
+            if (filterByMasalah) {
+                $('#info_filter_rencana').text(`Difilter sesuai ${checkedMasalah.length} masalah terpilih (${visibleCount} rencana)`);
+            } else {
+                $('#info_filter_rencana').text('Menampilkan semua rencana (pilih masalah di kiri untuk memfilter otomatis)');
+            }
+            $('#emptyRencanaFilter').toggleClass('d-none', visibleCount > 0);
         }
 
         // Hitung BMI Otomatis
@@ -906,13 +953,14 @@
                             // Populate fields
                             const form = $('#formPenilaianAwalKeperawatan');
                             $.each(res, function (key, val) {
-                                if (key !== 'kode_masalah' && key !== 'kode_rencana') {
+                                if (key !== 'kode_masalah' && key !== 'kode_rencana' && typeof val !== 'object') {
                                     const el = form.find(`[name="${key}"]`);
                                     if (el.length > 0 && val !== null) {
                                         el.val(val);
                                     }
                                 }
                             });
+                            $('#petugas').val((res.pegawai && res.pegawai.nama) ? res.pegawai.nama : ((res.petugas && res.petugas.nama) ? res.petugas.nama : '{{ session()->get("pegawai")->nama ?? "" }}'));
 
                             // Re-enforce no_rawat
                             $('#kep_ralan_no_rawat').val(res.no_rawat || no_rawat);
@@ -925,13 +973,28 @@
                             hitungBmiRalan();
                             updateTotalGizi();
                             togglePanelNyeri();
+                            visitedKepTabs = new Set(['#tab-ralan-umum']);
+                            const hasVal = (v) => v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '-';
+                            if (hasVal(res.ket_psiko) || hasVal(res.ket_tinggal) || hasVal(res.ket_budaya) || hasVal(res.ket_edukasi)) {
+                                visitedKepTabs.add('#tab-ralan-psiko');
+                            }
+                            if (res.berjalan_a === 'Ya' || res.berjalan_b === 'Ya' || res.berjalan_c === 'Ya' || res.lapor === 'Ya' || hasVal(res.ket_lapor)) {
+                                visitedKepTabs.add('#tab-ralan-jatuh');
+                            }
+                            if (res.sg1 === 'Ya' || res.sg2 === 'Ya' || (res.nyeri && res.nyeri !== 'Tidak Ada Nyeri') || hasVal(res.lokasi)) {
+                                visitedKepTabs.add('#tab-ralan-gizi-nyeri');
+                            }
+                            refreshTabCompletionIndicators();
                         } else {
                             // New assessment: pre-fill from pemeriksaan_ralan if available
                             $('#btnCetak').addClass('d-none');
                             $('#btnHapusPenilaian').addClass('d-none');
                             $('#alertPenilaian').addClass('d-none');
                             $('#kep_ralan_no_rawat').val(no_rawat);
+                            $('#petugas').val('{{ session()->get("pegawai")->nama ?? "" }}');
                             renderMasterCheckboxes([], []);
+                            visitedKepTabs = new Set(['#tab-ralan-umum']);
+                            refreshTabCompletionIndicators();
 
                             getPemeriksaanRalan(no_rawat).done((pem) => {
                                 if (pem && pem.length > 0) {
@@ -946,16 +1009,114 @@
                                     if (last.berat && last.berat !== '0' && last.berat !== '-') $('#bb').val(last.berat);
                                     if (last.tinggi && last.tinggi !== '0' && last.tinggi !== '-') $('#tb').val(last.tinggi);
                                     hitungBmiRalan();
+                                    refreshTabCompletionIndicators();
                                 }
                             });
                         }
+                        $('#tabsPenilaianRalan a[href="#tab-ralan-umum"]').tab('show');
+                        updateStepperButtons();
                     });
                 });
             });
         }
 
+        const kepTabOrder = [
+            { href: '#tab-ralan-umum', label: 'I. Keadaan Umum & TTV' },
+            { href: '#tab-ralan-nutrisi', label: 'II & III. Nutrisi & Fungsional' },
+            { href: '#tab-ralan-psiko', label: 'IV. Psikosial & Budaya' },
+            { href: '#tab-ralan-jatuh', label: 'V. Resiko Jatuh' },
+            { href: '#tab-ralan-gizi-nyeri', label: 'VI & VII. Gizi & Nyeri' },
+            { href: '#tab-ralan-asuhan', label: 'VIII. Masalah & Rencana' }
+        ];
+        let visitedKepTabs = new Set(['#tab-ralan-umum']);
+
+        function isKepTabComplete(tabHref) {
+            const notEmpty = (v) => {
+                const s = (v || '').toString().trim();
+                return s !== '' && s !== '-';
+            };
+            switch (tabHref) {
+                case '#tab-ralan-umum':
+                    return notEmpty($('#keluhan_utama').val()) || notEmpty($('#td').val()) || notEmpty($('#nadi').val()) || notEmpty($('#suhu').val());
+                case '#tab-ralan-nutrisi':
+                    return notEmpty($('#bb').val()) || notEmpty($('#tb').val());
+                case '#tab-ralan-psiko':
+                    return visitedKepTabs.has('#tab-ralan-psiko');
+                case '#tab-ralan-jatuh':
+                    return visitedKepTabs.has('#tab-ralan-jatuh');
+                case '#tab-ralan-gizi-nyeri':
+                    return visitedKepTabs.has('#tab-ralan-gizi-nyeri');
+                case '#tab-ralan-asuhan':
+                    return $('.check-masalah:checked').length > 0 || $('.check-rencana:checked').length > 0 || notEmpty($('#rencana').val());
+                default:
+                    return true;
+            }
+        }
+
+        function refreshTabCompletionIndicators() {
+            kepTabOrder.forEach((t) => {
+                const done = isKepTabComplete(t.href);
+                const $dot = $(`.tab-status-dot[data-tab="${t.href}"]`);
+                if (done) {
+                    $dot.html('<i class="ti ti-circle-check-filled text-success" title="Sudah terisi"></i>');
+                } else {
+                    $dot.html('<i class="ti ti-point-filled text-warning" title="Belum dilengkapi"></i>');
+                }
+            });
+        }
+
+        function updateStepperButtons() {
+            const activeHref = $('#tabsPenilaianRalan .nav-link.active').attr('href');
+            const idx = kepTabOrder.findIndex(t => t.href === activeHref);
+            $('#btnPrevTabKep').prop('disabled', idx <= 0);
+            $('#btnNextTabKep').toggleClass('d-none', idx >= kepTabOrder.length - 1);
+        }
+
+        function stepTabPenilaian(delta) {
+            const activeHref = $('#tabsPenilaianRalan .nav-link.active').attr('href');
+            const idx = kepTabOrder.findIndex(t => t.href === activeHref);
+            const nextIdx = idx + delta;
+            if (nextIdx >= 0 && nextIdx < kepTabOrder.length) {
+                $(`#tabsPenilaianRalan a[href="${kepTabOrder[nextIdx].href}"]`).tab('show');
+            }
+        }
+
+        $(document).on('shown.bs.tab', '#tabsPenilaianRalan a[data-bs-toggle="tab"]', function (e) {
+            const target = $(e.target).attr('href');
+            if (target) visitedKepTabs.add(target);
+            updateStepperButtons();
+            refreshTabCompletionIndicators();
+        });
+
+        $(document).on('input change', '#formPenilaianAwalKeperawatan input, #formPenilaianAwalKeperawatan select, #formPenilaianAwalKeperawatan textarea', function () {
+            refreshTabCompletionIndicators();
+        });
+
         // Simpan Asesmen
-        function simpanPenilaianAwalKeperawatan() {
+        function simpanPenilaianAwalKeperawatan(skipIncompleteWarning = false) {
+            if (!skipIncompleteWarning) {
+                const incomplete = kepTabOrder.filter(t => !isKepTabComplete(t.href));
+                if (incomplete.length > 0) {
+                    const listHtml = incomplete.map(t => `<li class="text-start">${t.label}</li>`).join('');
+                    Swal.fire({
+                        title: 'Ada Bagian Belum Dilengkapi',
+                        html: `<div class="small text-muted mb-2">Bagian berikut belum terisi / belum ditinjau:</div><ul class="small mb-0">${listHtml}</ul>`,
+                        icon: 'info',
+                        showCancelButton: true,
+                        confirmButtonText: 'Tetap Simpan',
+                        cancelButtonText: 'Lengkapi Dulu',
+                        confirmButtonColor: '#2fb344',
+                        cancelButtonColor: '#206bc4'
+                    }).then((res) => {
+                        if (res.isConfirmed) {
+                            simpanPenilaianAwalKeperawatan(true);
+                        } else if (res.dismiss === Swal.DismissReason.cancel) {
+                            $(`#tabsPenilaianRalan a[href="${incomplete[0].href}"]`).tab('show');
+                        }
+                    });
+                    return;
+                }
+            }
             const form = $('#formPenilaianAwalKeperawatan');
             const data = getDataForm('formPenilaianAwalKeperawatan', ['input', 'select', 'textarea']);
 
@@ -964,13 +1125,13 @@
             $('.check-masalah:checked').each(function () {
                 selectedMasalah.push($(this).val());
             });
-            data['kode_masalah'] = selectedMasalah;
+            data['kode_masalah'] = [...new Set(selectedMasalah)];
 
             const selectedRencana = [];
             $('.check-rencana:checked').each(function () {
                 selectedRencana.push($(this).val());
             });
-            data['kode_rencana'] = selectedRencana;
+            data['kode_rencana'] = [...new Set(selectedRencana)];
 
             // Enforce mandatory no_rawat and nip
             data['no_rawat'] = $('#kep_ralan_no_rawat').val() || currentNoRawatKepRalan;
@@ -984,6 +1145,9 @@
             loadingAjax('Menyimpan penilaian awal keperawatan...');
             $.post(`{{ url('/penilaian/awal/keperawatan/ralan') }}`, data).done((response) => {
                 swal.close();
+                if ($.fn.DataTable.isDataTable('#tabelRegistrasi')) {
+                    $('#tabelRegistrasi').DataTable().ajax.reload(null, false);
+                }
                 alertSuccessAjax('Penilaian awal keperawatan berhasil disimpan.').then(() => {
                     $('#alertPenilaian').removeClass('d-none');
                     $('#tgl_penilaian').text("{{ date('Y-m-d H:i:s') }}");
@@ -1022,6 +1186,9 @@
                         }
                     }).done(() => {
                         swal.close();
+                        if ($.fn.DataTable.isDataTable('#tabelRegistrasi')) {
+                            $('#tabelRegistrasi').DataTable().ajax.reload(null, false);
+                        }
                         alertSuccessAjax('Penilaian awal keperawatan berhasil dihapus.').then(() => {
                             modalPenilaianAwalKeperawatan.modal('hide');
                         });
@@ -1047,5 +1214,269 @@
         modalPenilaianAwalKeperawatan.on('hidden.bs.modal', () => {
             $('#formPenilaianAwalKeperawatan').trigger('reset');
         });
+    </script>
+
+    {{-- MODAL KELOLA MASTER MASALAH & RENCANA KEPERAWATAN --}}
+    <div class="modal fade" id="modalKelolaMasterKeperawatan" tabindex="-1" style="z-index: 1065;" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h5 class="modal-title text-white mb-0">
+                        <i class="ti ti-settings me-1"></i> Kelola Master Masalah &amp; Rencana Keperawatan
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tabMasterMasalahBtn" data-bs-toggle="tab" data-bs-target="#tabMasterMasalah" type="button" role="tab">
+                                Masalah Keperawatan
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tabMasterRencanaBtn" data-bs-toggle="tab" data-bs-target="#tabMasterRencana" type="button" role="tab">
+                                Rencana Keperawatan
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        {{-- TAB MASALAH --}}
+                        <div class="tab-pane fade show active" id="tabMasterMasalah" role="tabpanel">
+                            <form id="formMasterMasalah" class="row g-2 align-items-end mb-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-1">Kode (opsional)</label>
+                                    <input type="text" class="form-control form-control-sm" id="mm_kode_masalah" maxlength="3" placeholder="Auto (3 digit)">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-1 required">Nama Masalah Keperawatan</label>
+                                    <input type="text" class="form-control form-control-sm" id="mm_nama_masalah" maxlength="100" placeholder="Contoh: Nyeri Akut" required>
+                                </div>
+                                <div class="col-md-3 d-flex gap-1">
+                                    <button type="submit" class="btn btn-sm btn-primary flex-fill"><i class="ti ti-device-floppy me-1"></i>Simpan</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetFormMasterMasalah()">Reset</button>
+                                </div>
+                            </form>
+                            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered table-hover mb-0" id="tabelMasterMasalah">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th style="width: 70px;">Kode</th>
+                                            <th>Nama Masalah Keperawatan</th>
+                                            <th class="text-center" style="width: 90px;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {{-- TAB RENCANA --}}
+                        <div class="tab-pane fade" id="tabMasterRencana" role="tabpanel">
+                            <form id="formMasterRencana" class="row g-2 align-items-end mb-3">
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1">Kode</label>
+                                    <input type="text" class="form-control form-control-sm" id="mr_kode_rencana" maxlength="3" placeholder="Auto">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-1 required">Masalah Terkait</label>
+                                    <select class="form-select form-select-sm" id="mr_kode_masalah" required></select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-1 required">Rencana Keperawatan</label>
+                                    <input type="text" class="form-control form-control-sm" id="mr_rencana_keperawatan" maxlength="1000" placeholder="Tulis rencana tindakan keperawatan..." required>
+                                </div>
+                                <div class="col-12 d-flex justify-content-end gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetFormMasterRencana()">Reset</button>
+                                    <button type="submit" class="btn btn-sm btn-success"><i class="ti ti-device-floppy me-1"></i>Simpan Rencana</button>
+                                </div>
+                            </form>
+                            <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered table-hover mb-0" id="tabelMasterRencana">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th style="width: 60px;">Kode</th>
+                                            <th style="width: 170px;">Masalah</th>
+                                            <th>Rencana Keperawatan</th>
+                                            <th class="text-center" style="width: 90px;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModalKelolaMasterKeperawatan(tab = 'masalah') {
+            renderKelolaMasterTables();
+            if (tab === 'rencana') {
+                $('#tabMasterRencanaBtn').tab('show');
+                const firstCheckedMasalah = $('.check-masalah:checked').first().val();
+                if (firstCheckedMasalah) {
+                    $('#mr_kode_masalah').val(firstCheckedMasalah);
+                }
+            } else {
+                $('#tabMasterMasalahBtn').tab('show');
+            }
+            $('#modalKelolaMasterKeperawatan').modal('show');
+        }
+
+        function reloadMasterKeperawatanPreserveSelection() {
+            const selectedM = $('.check-masalah:checked').map(function () { return String($(this).val()); }).get();
+            const selectedR = $('.check-rencana:checked').map(function () { return String($(this).val()); }).get();
+            isMasterLoaded = false;
+            $.get(`{{ url('/penilaian/awal/keperawatan/ralan/master') }}`).done((res) => {
+                masterMasalahData = res.masalah || [];
+                masterRencanaData = res.rencana || [];
+                isMasterLoaded = true;
+                renderMasterCheckboxes(selectedM, selectedR);
+                renderKelolaMasterTables();
+            });
+        }
+
+        function renderKelolaMasterTables() {
+            const tbodyM = $('#tabelMasterMasalah tbody');
+            const tbodyR = $('#tabelMasterRencana tbody');
+            const selectM = $('#mr_kode_masalah');
+            const currentSelectVal = selectM.val();
+
+            tbodyM.empty();
+            selectM.empty();
+            const masalahMap = {};
+
+            masterMasalahData.forEach((m) => {
+                masalahMap[m.kode_masalah] = m.nama_masalah;
+                const safeNama = $('<div>').text(m.nama_masalah || '').html();
+                selectM.append($('<option>').val(m.kode_masalah).text(`[${m.kode_masalah}] ${m.nama_masalah}`));
+                tbodyM.append(`<tr>
+                    <td class="fw-semibold">${m.kode_masalah}</td>
+                    <td>${safeNama}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editMasterMasalah('${m.kode_masalah}')"><i class="ti ti-pencil"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="hapusMasterMasalah('${m.kode_masalah}')"><i class="ti ti-trash"></i></button>
+                    </td>
+                </tr>`);
+            });
+            if (currentSelectVal && masalahMap[currentSelectVal]) {
+                selectM.val(currentSelectVal);
+            }
+
+            tbodyR.empty();
+            masterRencanaData.forEach((r) => {
+                const safeRencana = $('<div>').text(r.rencana_keperawatan || '').html();
+                const safeMasalah = $('<div>').text(masalahMap[r.kode_masalah] || r.kode_masalah).html();
+                tbodyR.append(`<tr>
+                    <td class="fw-semibold">${r.kode_rencana}</td>
+                    <td><small>[${r.kode_masalah}] ${safeMasalah}</small></td>
+                    <td>${safeRencana}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editMasterRencana('${r.kode_rencana}')"><i class="ti ti-pencil"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="hapusMasterRencana('${r.kode_rencana}')"><i class="ti ti-trash"></i></button>
+                    </td>
+                </tr>`);
+            });
+        }
+
+        function resetFormMasterMasalah() {
+            $('#mm_kode_masalah').val('').prop('readonly', false);
+            $('#mm_nama_masalah').val('');
+        }
+
+        function editMasterMasalah(kode) {
+            const item = masterMasalahData.find(m => m.kode_masalah === kode);
+            if (!item) return;
+            $('#mm_kode_masalah').val(item.kode_masalah).prop('readonly', true);
+            $('#mm_nama_masalah').val(item.nama_masalah).focus();
+        }
+
+        function resetFormMasterRencana() {
+            $('#mr_kode_rencana').val('').prop('readonly', false);
+            $('#mr_rencana_keperawatan').val('');
+        }
+
+        function editMasterRencana(kode) {
+            const item = masterRencanaData.find(r => r.kode_rencana === kode);
+            if (!item) return;
+            $('#mr_kode_rencana').val(item.kode_rencana).prop('readonly', true);
+            $('#mr_kode_masalah').val(item.kode_masalah);
+            $('#mr_rencana_keperawatan').val(item.rencana_keperawatan).focus();
+        }
+
+        $('#formMasterMasalah').on('submit', function(e) {
+            e.preventDefault();
+            $.post(`{{ url('/penilaian/awal/keperawatan/ralan/master/masalah') }}`, {
+                _token: '{{ csrf_token() }}',
+                kode_masalah: $('#mm_kode_masalah').val(),
+                nama_masalah: $('#mm_nama_masalah').val()
+            }).done((res) => {
+                showToast(res.message || 'Masalah keperawatan disimpan');
+                resetFormMasterMasalah();
+                reloadMasterKeperawatanPreserveSelection();
+            }).fail(alertErrorAjax);
+        });
+
+        $('#formMasterRencana').on('submit', function(e) {
+            e.preventDefault();
+            $.post(`{{ url('/penilaian/awal/keperawatan/ralan/master/rencana') }}`, {
+                _token: '{{ csrf_token() }}',
+                kode_rencana: $('#mr_kode_rencana').val(),
+                kode_masalah: $('#mr_kode_masalah').val(),
+                rencana_keperawatan: $('#mr_rencana_keperawatan').val()
+            }).done((res) => {
+                showToast(res.message || 'Rencana keperawatan disimpan');
+                resetFormMasterRencana();
+                reloadMasterKeperawatanPreserveSelection();
+            }).fail(alertErrorAjax);
+        });
+
+        function hapusMasterMasalah(kode) {
+            Swal.fire({
+                title: 'Hapus Masalah Keperawatan?',
+                text: `Kode [${kode}] beserta rencana terkait akan dihapus.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            }).then((r) => {
+                if (!r.isConfirmed) return;
+                $.ajax({
+                    url: `{{ url('/penilaian/awal/keperawatan/ralan/master/masalah') }}`,
+                    method: 'DELETE',
+                    data: { _token: '{{ csrf_token() }}', kode_masalah: kode }
+                }).done((res) => {
+                    showToast(res.message || 'Dihapus');
+                    reloadMasterKeperawatanPreserveSelection();
+                }).fail(alertErrorAjax);
+            });
+        }
+
+        function hapusMasterRencana(kode) {
+            Swal.fire({
+                title: 'Hapus Rencana Keperawatan?',
+                text: `Rencana kode [${kode}] akan dihapus.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            }).then((r) => {
+                if (!r.isConfirmed) return;
+                $.ajax({
+                    url: `{{ url('/penilaian/awal/keperawatan/ralan/master/rencana') }}`,
+                    method: 'DELETE',
+                    data: { _token: '{{ csrf_token() }}', kode_rencana: kode }
+                }).done((res) => {
+                    showToast(res.message || 'Dihapus');
+                    reloadMasterKeperawatanPreserveSelection();
+                }).fail(alertErrorAjax);
+            });
+        }
     </script>
 @endpush

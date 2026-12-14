@@ -29,6 +29,90 @@ class PenilaianAwalKeperawatanRalanController extends Controller
         ]);
     }
 
+    public function saveMasterMasalah(Request $request)
+    {
+        $request->validate([
+            'nama_masalah' => 'required|string|max:100',
+            'kode_masalah' => 'nullable|string|max:3',
+        ]);
+
+        $kode = trim((string) $request->input('kode_masalah'));
+        if ($kode === '') {
+            $maxKode = (int) MasterMasalahKeperawatan::selectRaw('MAX(CAST(kode_masalah AS UNSIGNED)) as max_kode')->value('max_kode');
+            $kode = str_pad((string) ($maxKode + 1), 3, '0', STR_PAD_LEFT);
+        }
+
+        $record = MasterMasalahKeperawatan::updateOrCreate(
+            ['kode_masalah' => $kode],
+            ['nama_masalah' => trim($request->input('nama_masalah'))]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Master masalah keperawatan berhasil disimpan',
+            'data' => $record,
+        ]);
+    }
+
+    public function deleteMasterMasalah(Request $request)
+    {
+        $kode = trim((string) $request->input('kode_masalah'));
+        if ($kode === '') {
+            return response()->json(['success' => false, 'message' => 'Kode masalah diperlukan'], 422);
+        }
+
+        MasterMasalahKeperawatan::where('kode_masalah', $kode)->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Master masalah keperawatan berhasil dihapus',
+        ]);
+    }
+
+    public function saveMasterRencana(Request $request)
+    {
+        $request->validate([
+            'kode_masalah' => 'required|string|max:3|exists:master_masalah_keperawatan,kode_masalah',
+            'rencana_keperawatan' => 'required|string|max:1000',
+            'kode_rencana' => 'nullable|string|max:3',
+        ]);
+
+        $kode = trim((string) $request->input('kode_rencana'));
+        if ($kode === '') {
+            $maxKode = (int) MasterRencanaKeperawatan::selectRaw('MAX(CAST(kode_rencana AS UNSIGNED)) as max_kode')->value('max_kode');
+            $kode = str_pad((string) ($maxKode + 1), 3, '0', STR_PAD_LEFT);
+        }
+
+        $record = MasterRencanaKeperawatan::updateOrCreate(
+            ['kode_rencana' => $kode],
+            [
+                'kode_masalah' => trim($request->input('kode_masalah')),
+                'rencana_keperawatan' => trim($request->input('rencana_keperawatan')),
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Master rencana keperawatan berhasil disimpan',
+            'data' => $record,
+        ]);
+    }
+
+    public function deleteMasterRencana(Request $request)
+    {
+        $kode = trim((string) $request->input('kode_rencana'));
+        if ($kode === '') {
+            return response()->json(['success' => false, 'message' => 'Kode rencana diperlukan'], 422);
+        }
+
+        MasterRencanaKeperawatan::where('kode_rencana', $kode)->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Master rencana keperawatan berhasil dihapus',
+        ]);
+    }
+
     public function get(Request $request)
     {
         $penilaian = PenilaianAwalKeperawatanRalan::where('no_rawat', $request->no_rawat)
@@ -115,14 +199,13 @@ class PenilaianAwalKeperawatanRalanController extends Controller
             if ($request->has('kode_masalah')) {
                 $kodeMasalahList = is_array($request->kode_masalah) ? $request->kode_masalah : json_decode($request->kode_masalah, true);
                 if (is_array($kodeMasalahList)) {
+                    $kodeMasalahList = array_values(array_unique(array_filter(array_map('trim', $kodeMasalahList))));
                     $masalahRows = [];
                     foreach ($kodeMasalahList as $km) {
-                        if (!empty($km)) {
-                            $masalahRows[] = [
-                                'no_rawat' => $request->no_rawat,
-                                'kode_masalah' => $km,
-                            ];
-                        }
+                        $masalahRows[] = [
+                            'no_rawat' => $request->no_rawat,
+                            'kode_masalah' => $km,
+                        ];
                     }
                     if (!empty($masalahRows)) {
                         PenilaianAwalKeperawatanRalanMasalah::insert($masalahRows);
@@ -135,14 +218,13 @@ class PenilaianAwalKeperawatanRalanController extends Controller
             if ($request->has('kode_rencana')) {
                 $kodeRencanaList = is_array($request->kode_rencana) ? $request->kode_rencana : json_decode($request->kode_rencana, true);
                 if (is_array($kodeRencanaList)) {
+                    $kodeRencanaList = array_values(array_unique(array_filter(array_map('trim', $kodeRencanaList))));
                     $rencanaRows = [];
                     foreach ($kodeRencanaList as $kr) {
-                        if (!empty($kr)) {
-                            $rencanaRows[] = [
-                                'no_rawat' => $request->no_rawat,
-                                'kode_rencana' => $kr,
-                            ];
-                        }
+                        $rencanaRows[] = [
+                            'no_rawat' => $request->no_rawat,
+                            'kode_rencana' => $kr,
+                        ];
                     }
                     if (!empty($rencanaRows)) {
                         PenilaianAwalKeperawatanRalanRencana::insert($rencanaRows);

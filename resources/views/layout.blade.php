@@ -2,37 +2,41 @@
 
 
 @section('contents')
-    {{-- page header : informasi header --}}
-
     <x-navbar/>
-    <div class="page-body my-1">
-        <div class="container-xl">
-            <div class="page-header d-print-none my-2">
-                <div class="container-xl">
-                    <div class="row justify-content-between">
-                        <div class="col">
-                            <h6 class="page-title" style="font-size:0.9rem">
-                                @if (count(Request::segments()))
-                                    @for ($i = 1; $i <= count(Request::segments()); $i++)
-                                        {{ ucwords(str_replace('-',' ',Request::segment($i))) }}
-                                        @if (($i < count(Request::segments())) & ($i >= 1))
-                                            >
-                                        @endif
-                                    @endfor
-                                @else
-                                    Beranda
+    <div class="page-wrapper">
+        <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none sticky-top navbar-top-thin bg-body" style="z-index: 1020;">
+            <div class="container-fluid">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-ghost-secondary px-2" id="btnToggleSidebar" title="Perkecil / Perlebar Sidebar">
+                        <i class="ti ti-layout-sidebar-left-collapse" id="btnToggleSidebarIcon" style="font-size: 1.2rem;"></i>
+                    </button>
+                    <h6 class="page-title mb-0" style="font-size:0.9rem">
+                        @if (count(Request::segments()))
+                            @for ($i = 1; $i <= count(Request::segments()); $i++)
+                                {{ ucwords(str_replace('-',' ',Request::segment($i))) }}
+                                @if (($i < count(Request::segments())) & ($i >= 1))
+                                    >
                                 @endif
-                            </h6>
-                        </div>
-                        <div class="col text-end">
-                            <h4 class="h4 mb-0"><i class="ti ti-clock me-1"></i>{{ now()->translatedFormat('j F Y') }}
-                                <span id="jam" class="ms-1">{{ date('H:i:s') }}</span></h4>
-                        </div>
-                    </div>
+                            @endfor
+                        @else
+                            Beranda
+                        @endif
+                    </h6>
+                </div>
+                <div class="navbar-nav flex-row order-md-last align-items-center gap-2">
+                    <span class="text-muted small me-2 d-none d-xl-inline-flex align-items-center">
+                        <i class="ti ti-clock me-1"></i>{{ now()->translatedFormat('j F Y') }}
+                        <span id="jam" class="ms-1 fw-semibold">{{ date('H:i:s') }}</span>
+                    </span>
+                    @include('components.navbar._profile')
                 </div>
             </div>
-            @yield('body')
+        </header>
+
+        <div class="page-body my-2">
+            <div class="container-fluid px-lg-3">
+                @yield('body')
+            </div>
         </div>
     </div>
-    {{-- </div> --}}
 @endsection

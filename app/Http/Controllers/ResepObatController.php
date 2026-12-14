@@ -531,11 +531,15 @@ class ResepObatController extends Controller
 		}
 	}
 
-	public function printPenyerahan(string $no_resep)
+	public function printPenyerahan(Request $request, string $no_resep)
 	{
 		$resep = ResepObat::where('no_resep', $no_resep)->firstOrFail();
 		$setting = Setting::first();
 		$telaah = $resep->telaahFarmasi;
+
+		if ($request->query('model') === 'pisah') {
+			return view('content.farmasi.resep.printPenyerahanObatTerpisah', compact('resep', 'setting', 'telaah'));
+		}
 
 		return view('content.farmasi.resep.printPenyerahanObat', compact('resep', 'setting', 'telaah'));
 	}

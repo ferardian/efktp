@@ -175,6 +175,13 @@ class RegPeriksaController extends Controller
 				'laporanAnestesi',
 				'buktiAnestesiSignin',
 				'perencanaanPemulangan',
+				'penilaianMedisRalan',
+				'penilaianAwalKeperawatanRalan',
+				'triaseUgd',
+				'pengkajianPrimerAbcde',
+				'triaseIgd',
+				'penilaianMedisIgd',
+				'persetujuanPenolakanRujukan',
 			]);
 			$dt = DataTables::of($regPeriksa)
 				->filter(function ($query) use ($req) {

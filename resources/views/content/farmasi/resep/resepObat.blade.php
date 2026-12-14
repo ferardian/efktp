@@ -275,8 +275,8 @@
                             const btnBatal = `<button type="button" class="btn btn-sm btn-outline-danger" onclick="batalValidasiResep('${data}')" title="Batal Validasi"><i class="ti ti-x"></i><span>Batal</span></button>`;
                             btnProses = `${btnPanggil} ${btnSelesai} ${btnBatal}`;
                         } else {
-                            // Tahap 3: Selesai diserahkan -> klik badge untuk preview/cetak form penyerahan
-                            btnProses = `<a href="{{ url('/farmasi/resep/penyerahan/print') }}/${data}" target="_blank" class="badge bg-success-lt text-success d-inline-flex align-items-center gap-1 py-1 px-2 text-decoration-none" style="font-size:0.75rem;" title="Klik untuk Preview / Cetak Form Penyerahan Obat"><i class="ti ti-check"></i><span>Diserahkan</span><i class="ti ti-printer ms-1"></i></a>`;
+                            // Tahap 3: Selesai diserahkan -> klik badge untuk in-page preview/cetak form penyerahan
+                            btnProses = `<button type="button" onclick="openPreviewFormPenyerahan('${data}')" class="btn btn-sm badge bg-success-lt text-success border-0 d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size:0.75rem;" title="Klik untuk Preview / Cetak Form Penyerahan Obat"><i class="ti ti-check"></i><span>Diserahkan</span><i class="ti ti-printer ms-1"></i></button>`;
                         }
 
                         return `<div class="d-inline-flex align-items-center gap-1 text-nowrap">

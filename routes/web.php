@@ -291,6 +291,10 @@ Route::middleware('auth:web,admin')->group(function () {
 
 	// PENILIAIAN AWAL/SKRINING
 	Route::get('/penilaian/awal/keperawatan/ralan/master', [PenilaianAwalKeperawatanRalanController::class, 'getMasterMasalahRencana']);
+	Route::post('/penilaian/awal/keperawatan/ralan/master/masalah', [PenilaianAwalKeperawatanRalanController::class, 'saveMasterMasalah']);
+	Route::delete('/penilaian/awal/keperawatan/ralan/master/masalah', [PenilaianAwalKeperawatanRalanController::class, 'deleteMasterMasalah']);
+	Route::post('/penilaian/awal/keperawatan/ralan/master/rencana', [PenilaianAwalKeperawatanRalanController::class, 'saveMasterRencana']);
+	Route::delete('/penilaian/awal/keperawatan/ralan/master/rencana', [PenilaianAwalKeperawatanRalanController::class, 'deleteMasterRencana']);
 	Route::get('/penilaian/awal/keperawatan/ralan', [PenilaianAwalKeperawatanRalanController::class, 'get']);
 	Route::post('/penilaian/awal/keperawatan/ralan', [PenilaianAwalKeperawatanRalanController::class, 'createPenilaian']);
 	Route::delete('/penilaian/awal/keperawatan/ralan', [PenilaianAwalKeperawatanRalanController::class, 'deletePenilaian']);
