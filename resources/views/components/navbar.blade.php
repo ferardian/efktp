@@ -116,6 +116,18 @@
         font-size: 0.8rem;
         color: var(--tblr-secondary, #475569);
         transition: background-color 0.12s ease, color 0.12s ease;
+        white-space: normal;
+        display: flex;
+        align-items: flex-start;
+        line-height: 1.35;
+    }
+    #appSidebar .dropdown-item > i {
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    #appSidebar .nav-link-title {
+        white-space: normal;
+        line-height: 1.3;
     }
     #appSidebar .dropdown-item:hover,
     #appSidebar .dropdown-item.active {
