@@ -311,6 +311,8 @@
             </div>
         </div>
     </div>
+
+    @include('content.satusehat.modal._modalMappingKfa')
 @endsection
 
 @push('script')
@@ -493,7 +495,18 @@
                         <td class="text-center">
                             ${isKfaReady 
                                 ? `<span class="badge bg-success-lt" title="${item.id_medication}"><i class="ti ti-check"></i> Ready</span>` 
-                                : `<a href="{{ route('satusehat.medication.index') }}" class="btn btn-outline-danger btn-xs" target="_blank">Map KFA</a>`
+                                : (item.obat_code
+                                    ? `<div class="d-flex flex-column gap-1 align-items-center">
+                                        <button type="button" class="btn btn-warning btn-xs btn-sync-med-inline" data-kode="${item.kode_brng}" title="Kirim Master Medication ke SatuSehat">
+                                            <i class="ti ti-cloud-upload me-1"></i>Kirim Med
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-xs btn-map-kfa-inline" data-kode="${item.kode_brng}" data-nama="${(item.nama_brng || '').replace(/"/g, '&quot;')}">
+                                            Ubah KFA
+                                        </button>
+                                       </div>`
+                                    : `<button type="button" class="btn btn-outline-danger btn-xs btn-map-kfa-inline" data-kode="${item.kode_brng}" data-nama="${(item.nama_brng || '').replace(/"/g, '&quot;')}">
+                                        <i class="ti ti-link me-1"></i>Map KFA
+                                       </button>`)
                             }
                         </td>
                         <td class="text-center">
@@ -521,6 +534,18 @@
 
                 $('#tbodyMedicationRequest').html(html);
             }
+
+            // Inline Map KFA & Kirim Medication
+            $(document).on('click', '.btn-map-kfa-inline', function() {
+                const kode = $(this).data('kode');
+                const nama = $(this).data('nama');
+                openKfaModal(kode, nama, () => loadData());
+            });
+
+            $(document).on('click', '.btn-sync-med-inline', function() {
+                const kode = $(this).data('kode');
+                syncSingleMedicationDirect(kode, () => loadData());
+            });
 
             // Single Item Sync
             $(document).on('click', '.btn-sync-single', function() {
