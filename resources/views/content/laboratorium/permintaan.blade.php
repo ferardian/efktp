@@ -246,20 +246,29 @@
                         },
                     }
                 ]
-            })
-            .on('click', 'td.dt-control', function(e) {
-                const tr = e.target.closest('tr');
+            });
+
+            $('#tablePermintaanLab tbody').off('click', 'td.dt-control').on('click', 'td.dt-control', function(e) {
+                const tr = $(this).closest('tr');
                 const row = table.row(tr);
                 const result = row.data();
+                if (!result) return;
 
                 if (row.child.isShown()) {
                     row.child.hide();
+                    tr.removeClass('dt-hasChild shown');
                 } else {
+                    row.child('<div class="p-2 text-muted small">Memuat detail pemeriksaan...</div>').show();
+                    tr.addClass('dt-hasChild shown');
                     getDetailItemPermintaanLab(result.noorder).done((response) => {
-                        const { data } = response;
+                        const data = response.data || [];
+                        if (!data.length) {
+                            row.child('<div class="p-2 text-muted small">Belum ada detail item pemeriksaan.</div>').show();
+                            return;
+                        }
                         const groupedData = data.reduce((acc, value) => {
-                            const { item, jenis } = value;
-                            const { nm_perawatan } = jenis;
+                            const item = value.item || {};
+                            const nm_perawatan = value.jenis?.nm_perawatan || value.kd_jenis_prw || 'Pemeriksaan';
                             if (!acc[nm_perawatan]) {
                                 acc[nm_perawatan] = [];
                             }
@@ -272,7 +281,7 @@
                             return items.map((item, index) => `
                                 <tr>
                                     ${index === 0 ? `<td rowspan="${items.length}" class="text-center align-middle fw-bold bg-light">${nm_perawatan}</td>` : ''}
-                                    <td>${item.nama}</td>
+                                    <td>${item.nama || '-'}</td>
                                     <td>${setNilaiRujukan(item, result.pasien?.jk, result.registrasi?.umurdaftar)}</td>
                                 </tr>
                             `).join('');
@@ -293,6 +302,8 @@
                             </table>
                         `;
                         row.child(child).show();
+                    }).fail(() => {
+                        row.child('<div class="p-2 text-danger small">Gagal memuat detail pemeriksaan.</div>').show();
                     });
                 }
             });
