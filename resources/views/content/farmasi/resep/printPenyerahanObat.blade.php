@@ -51,7 +51,7 @@
         <span>Preview Formulir (Model Gabung 1 Halaman) — <strong>{{ $resep->no_resep }}</strong></span>
         <div class="toolbar-actions">
             <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep) }}" class="btn-mode active">Model 1: Gabung (1 Hal)</a>
-            <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep . '?model=pisah') }}" class="btn-mode">Model 2: Terpisah (3 Hal)</a>
+            <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep . '?model=pisah') }}" class="btn-mode">Model 2: Terpisah (2 Hal)</a>
             <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
         </div>
     </div>

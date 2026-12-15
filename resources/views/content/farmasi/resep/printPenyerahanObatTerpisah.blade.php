@@ -70,7 +70,7 @@
 
     @if(!request()->boolean('embed'))
     <div class="toolbar no-print">
-        <span>Preview (10 × 20 cm) — <strong>{{ $resep->no_resep }}</strong></span>
+        <span>Preview (10 × 20 cm, 2 Halaman) — <strong>{{ $resep->no_resep }}</strong></span>
         <div class="toolbar-actions">
             <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep) }}" class="btn-mode">Model 1 (A4)</a>
             <a href="{{ url('/farmasi/resep/penyerahan/print/' . $resep->no_resep . '?model=pisah') }}" class="btn-mode active">Model 2 (10×20)</a>
@@ -154,7 +154,7 @@
     </div>
 
     {{-- ==================== HALAMAN 2: TELAAH RESEP & TELAAH OBAT ==================== --}}
-    <div class="sheet page-break">
+    <div class="sheet">
         <div class="header">
             <h2>{{ $setting->nama_instansi ?? 'FASILITAS PELAYANAN KESEHATAN' }}</h2>
             <p>{{ $setting->alamat_instansi ?? '' }} {{ $setting->kabupaten ?? '' }}</p>
@@ -240,88 +240,6 @@
                     Petugas Penelaah,<br>
                     <div style="height: 36px;"></div>
                     <strong>({{ $telaah->petugas->nama ?? '.....................' }})</strong>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    {{-- ==================== HALAMAN 3: BUKTI PENYERAHAN OBAT & PIO ==================== --}}
-    <div class="sheet">
-        <div class="header">
-            <h2>{{ $setting->nama_instansi ?? 'FASILITAS PELAYANAN KESEHATAN' }}</h2>
-            <p>{{ $setting->alamat_instansi ?? '' }} {{ $setting->kabupaten ?? '' }}</p>
-            <p>Telp: {{ $setting->kontak ?? '-' }}</p>
-        </div>
-
-        <div class="title">BUKTI PENYERAHAN OBAT &amp; PIO</div>
-
-        <table class="info">
-            <tr><td style="width: 78px;"><strong>No. Resep</strong></td><td>: {{ $resep->no_resep }}</td></tr>
-            <tr><td><strong>Pasien / RM</strong></td><td>: {{ $pasienNama }} ({{ $resep->regPeriksa->no_rkm_medis ?? '-' }})</td></tr>
-            <tr><td><strong>Tgl. Serah</strong></td><td>: {{ $tglPenyerahanText }}</td></tr>
-        </table>
-
-        <div class="resep-box">
-            <div class="resep-heading">OBAT YANG DISERAHKAN</div>
-            @foreach($resep->resepDokter as $rd)
-                <div class="resep-item">
-                    <div class="resep-row">
-                        <div class="resep-left">
-                            <span class="resep-r">R/</span>
-                            <span class="resep-name">{{ $rd->obat->nama_brng ?? $rd->kode_brng }}</span>
-                        </div>
-                        <div class="resep-qty">{{ $rd->jml }} {{ $rd->obat->satuan->satuan ?? '' }}</div>
-                    </div>
-                    <div class="resep-signa">
-                        <span>S</span>
-                        <span class="resep-signa-dash"></span>
-                        <span><strong>{{ $rd->aturan_pakai ?: '-' }}</strong></span>
-                    </div>
-                </div>
-            @endforeach
-            @foreach($resep->resepRacikan as $rr)
-                <div class="resep-item">
-                    <div class="resep-row">
-                        <div class="resep-left">
-                            <span class="resep-r">R/</span>
-                            <span class="resep-name">{{ $rr->nama_racik }}</span>
-                        </div>
-                        <div class="resep-qty">{{ $rr->jml_dr }} {{ $rr->metode->nm_racik ?? '' }}</div>
-                    </div>
-                    <div class="resep-signa">
-                        <span>S</span>
-                        <span class="resep-signa-dash"></span>
-                        <span><strong>{{ $rr->aturan_pakai ?: '-' }}</strong></span>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="pio-box">
-            <strong>Informasi Obat (PIO) yang Disampaikan:</strong>
-            <ul class="pio-list">
-                <li>{{ $pioMark }} Nama, bentuk, &amp; indikasi obat</li>
-                <li>{{ $pioMark }} Dosis &amp; cara pemakaian</li>
-                <li>{{ $pioMark }} Waktu &amp; lama pemberian</li>
-                <li>{{ $pioMark }} Cara penyimpanan obat</li>
-                <li>{{ $pioMark }} Efek samping / kontraindikasi</li>
-            </ul>
-            <div style="font-size: 7.8px; color: #333;">
-                <em>Pasien/keluarga menyatakan telah menerima obat sesuai jumlah &amp; memahami informasi penggunaan obat.</em>
-            </div>
-        </div>
-
-        <table class="sign-table">
-            <tr>
-                <td>
-                    Petugas Farmasi,<br>
-                    <div style="height: 36px;"></div>
-                    <strong>({{ $telaah->petugas->nama ?? '.....................' }})</strong>
-                </td>
-                <td>
-                    Penerima Obat,<br>
-                    <div style="height: 36px;"></div>
-                    <strong>({{ $pasienNama }})</strong>
                 </td>
             </tr>
         </table>

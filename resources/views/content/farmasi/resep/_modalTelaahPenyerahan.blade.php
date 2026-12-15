@@ -307,7 +307,7 @@
                             Model 1: Gabung (1 Hal)
                         </button>
                         <button type="button" class="btn btn-outline-secondary" id="btnPreviewModelPisah" onclick="openPreviewFormPenyerahan(previewFormNoResep, 'pisah')">
-                            Model 2: Terpisah (3 Hal)
+                            Model 2: Terpisah (2 Hal)
                         </button>
                     </div>
                     <button type="button" class="btn btn-sm btn-success" onclick="printIframeFormPenyerahan()">
