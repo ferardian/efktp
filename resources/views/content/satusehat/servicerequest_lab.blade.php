@@ -297,6 +297,8 @@
             </div>
         </div>
     </div>
+
+    @include('content.satusehat.modal._modalMappingLoinc')
 @endsection
 
 @push('script')
@@ -454,9 +456,9 @@
                                 <small class="text-muted">${item.display || '-'}</small>
                             ` : `
                                 <span class="badge bg-warning-lt mb-1"><i class="ti ti-alert-circle me-1"></i>Belum Mapping</span><br>
-                                <a href="{{ route('satusehat.mapping.lab.index') }}" class="btn btn-outline-teal btn-xs py-0 px-1 mt-1">
+                                <button type="button" onclick="openInlineMapLoinc(${idx})" class="btn btn-outline-teal btn-xs py-0 px-1 mt-1">
                                     <i class="ti ti-pencil me-1"></i>Map LOINC
-                                </a>
+                                </button>
                             `}
                         </td>
                         <td class="text-center">
@@ -666,6 +668,15 @@
 
             $('#jsonPreviewContainer').text(JSON.stringify(info, null, 2));
             $('#modalDetailPayload').modal('show');
+        }
+
+        function openInlineMapLoinc(idx) {
+            const item = labDataStore[idx];
+            if (!item) return;
+            window.onMappingLoincSaved = function() {
+                loadServiceRequestData();
+            };
+            openMappingLoincDirect(item);
         }
     </script>
 @endpush
