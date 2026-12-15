@@ -229,7 +229,7 @@
                 <td>
                     Petugas Farmasi / Apoteker,<br>
                     <div style="height: 55px;"></div>
-                    <strong>({{ $telaah->petugas->nama ?? '..............................' }})</strong>
+                    <strong>({{ $namaPetugas ?? $telaah->petugas->nama ?? '..............................' }})</strong>
                 </td>
                 <td>
                     {{ $setting->kabupaten ?? 'Tempat' }}, {{ date('d-m-Y') }}<br>

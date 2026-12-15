@@ -239,7 +239,7 @@
                     {{ $setting->kabupaten ?? 'Tempat' }}, {{ date('d-m-Y') }}<br>
                     Petugas Penelaah,<br>
                     <div style="height: 36px;"></div>
-                    <strong>({{ $telaah->petugas->nama ?? '.....................' }})</strong>
+                    <strong>({{ $namaPetugas ?? $telaah->petugas->nama ?? '.....................' }})</strong>
                 </td>
             </tr>
         </table>

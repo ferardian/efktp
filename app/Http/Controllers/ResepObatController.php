@@ -537,11 +537,24 @@ class ResepObatController extends Controller
 		$setting = Setting::first();
 		$telaah = $resep->telaahFarmasi;
 
-		if ($request->query('model') === 'pisah') {
-			return view('content.farmasi.resep.printPenyerahanObatTerpisah', compact('resep', 'setting', 'telaah'));
+		$pegawai = session()->get('pegawai');
+		$loginNama = $pegawai->nama ?? (auth()->user()->name ?? null);
+		$loginNik = $pegawai->nik ?? session()->get('nik') ?? null;
+
+		$namaPetugas = null;
+		if ($loginNama && (!$telaah || $telaah->nip === '-' || ($loginNik && !DB::table('petugas')->where('nip', $loginNik)->exists()))) {
+			$namaPetugas = $loginNama;
+		} elseif ($telaah && $telaah->petugas && $telaah->nip !== '-') {
+			$namaPetugas = $telaah->petugas->nama;
+		} elseif ($loginNama) {
+			$namaPetugas = $loginNama;
 		}
 
-		return view('content.farmasi.resep.printPenyerahanObat', compact('resep', 'setting', 'telaah'));
+		if ($request->query('model') === 'pisah') {
+			return view('content.farmasi.resep.printPenyerahanObatTerpisah', compact('resep', 'setting', 'telaah', 'namaPetugas'));
+		}
+
+		return view('content.farmasi.resep.printPenyerahanObat', compact('resep', 'setting', 'telaah', 'namaPetugas'));
 	}
 
 	public function isExist($no_rawat)
