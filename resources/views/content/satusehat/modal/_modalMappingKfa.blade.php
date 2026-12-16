@@ -56,6 +56,7 @@
 @push('script')
 <script>
     window.onKfaMappingSaved = window.onKfaMappingSaved || null;
+    let _kfaSearchResults = [];
 
     function openKfaModal(kodeBrng, namaBrng, onSavedCallback = null) {
         if (typeof onSavedCallback === 'function') {
@@ -84,10 +85,11 @@
                 let html = '';
 
                 if (!Array.isArray(items) || items.length === 0) {
+                    _kfaSearchResults = [];
                     html = '<tr><td colspan="4" class="text-center text-warning py-3">Tidak ditemukan produk KFA dengan kata kunci tersebut.</td></tr>';
                 } else {
-                    items.forEach(item => {
-                        const itemStr = JSON.stringify(item).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+                    _kfaSearchResults = items;
+                    items.forEach((item, idx) => {
                         const code = item.kfa_code || item.kfa_poa_code || '';
                         const display = item.name || item.kfa_poa_display || '';
                         const form = item.dosage_form ? item.dosage_form.name : '-';
@@ -98,7 +100,7 @@
                                 <td><strong>${display}</strong><br><small class="text-muted">${item.manufacturer || ''}</small></td>
                                 <td>${form}</td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-primary" onclick="selectKfaItem('${code}', '${display.replace(/'/g, "\\'")}', '${itemStr}')">Pilih</button>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="selectKfaItemByIndex(${idx})">Pilih</button>
                                 </td>
                             </tr>
                         `;
@@ -122,8 +124,16 @@
         });
     }
 
-    function selectKfaItem(code, display, rawItemStr) {
-        const item = JSON.parse(rawItemStr);
+    function selectKfaItemByIndex(idx) {
+        const item = _kfaSearchResults[idx];
+        if (!item) return;
+        const code = item.kfa_code || item.kfa_poa_code || '';
+        const display = item.name || item.kfa_poa_display || '';
+        selectKfaItem(code, display, item);
+    }
+
+    function selectKfaItem(code, display, rawItem) {
+        const item = typeof rawItem === 'string' ? JSON.parse(rawItem) : rawItem;
         const localKode = $('#kfa-local-kode-brng').val();
 
         let numeratorCode = null;
