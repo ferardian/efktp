@@ -86,4 +86,76 @@ class AntrianService extends AntrianClient
 
         return $this->post('antrean/batal', $payload);
     }
+
+    /**
+     * Kirim antrean/panggil (status 1 = mulai dilayani) maksimal 1x per no_rawat.
+     */
+    public function panggilSekali(string $noRawat): ?array
+    {
+        if (!config('bpjs.antrian.enabled', false)) {
+            return null;
+        }
+
+        $cacheKey = 'antrol_panggil_sent:' . $noRawat;
+        if (\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+            return [
+                'code'    => 200,
+                'message' => 'Status mulai dilayani sudah pernah dikirim',
+                'skipped' => true,
+            ];
+        }
+
+        try {
+            $regPeriksa = \App\Models\RegPeriksa::where('no_rawat', $noRawat)
+                ->with(['pasien', 'poliklinik.maping'])
+                ->first();
+
+            if (!$regPeriksa) {
+                return null;
+            }
+
+            $kdPoliPcare = $regPeriksa->poliklinik->maping->kd_poli_pcare ?? '';
+            if (empty($kdPoliPcare)) {
+                return null;
+            }
+
+            $noPeserta = trim($regPeriksa->pasien->no_peserta ?? '');
+            if ($noPeserta === '-' || strtolower($noPeserta) === 'null') {
+                $noPeserta = '';
+            }
+
+            $payload = [
+                'tanggalperiksa' => date('Y-m-d', strtotime($regPeriksa->tgl_registrasi)),
+                'kodepoli'       => $kdPoliPcare,
+                'nomorkartu'     => $noPeserta,
+                'status'         => 1,
+                'waktu'          => (int) (microtime(true) * 1000),
+            ];
+
+            $res = $this->panggil($payload);
+
+            \Illuminate\Support\Facades\Log::info("[ANTRIAN PANGGIL TASK 1] no_rawat: {$noRawat}", [
+                'payload'  => $payload,
+                'response' => $res,
+            ]);
+
+            $code = (int) ($res['metadata']['code'] ?? $res['metaData']['code'] ?? 500);
+            $msg  = $res['metadata']['message'] ?? $res['metaData']['message'] ?? ($res['response'] ?? 'Gagal update status antrean');
+
+            if ($code === 200) {
+                \Illuminate\Support\Facades\Cache::put($cacheKey, true, now()->addDays(2));
+            }
+
+            return [
+                'code'    => $code,
+                'message' => is_string($msg) ? $msg : json_encode($msg),
+            ];
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("[ANTRIAN PANGGIL TASK 1 ERROR] no_rawat: {$noRawat} - " . $e->getMessage());
+            return [
+                'code'    => 500,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
 }

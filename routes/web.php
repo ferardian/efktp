@@ -887,6 +887,7 @@ Route::middleware('auth:web,admin')->group(function () {
 
 	// ANTREAN BPJS (ANTROL)
 	Route::post('/bridging/antrean/add', [Bridging\Antrian::class, 'add']);
+	Route::post('/bridging/antrean/panggil-sekali', [Bridging\Antrian::class, 'panggilSekali']);
 	Route::post('/bridging/antrean/batal', [Bridging\Antrian::class, 'batal']);
 
 	// PEMANGGIL ANTREAN LOKET (tb_list)

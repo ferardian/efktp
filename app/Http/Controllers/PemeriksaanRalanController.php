@@ -77,7 +77,7 @@ class PemeriksaanRalanController extends Controller
 			$pemeriksaan = $this->pemeriksaan->create($data);
 			if ($pemeriksaan) {
 				$this->insertSql(new PemeriksaanRalan(), $data);
-				$antrianRes = $this->updateAntrianPanggil($req->no_rawat);
+				$antrianRes = $req->boolean('from_registrasi') ? null : $this->updateAntrianPanggil($req->no_rawat);
 				return response()->json([
 					'status'  => 'SUKSES',
 					'antrian' => $antrianRes
@@ -118,7 +118,7 @@ class PemeriksaanRalanController extends Controller
 			$antrianRes = null;
 			if ($pemeriksaan) {
 				$this->updateSql(new PemeriksaanRalan(), $data, $keys);
-				$antrianRes = $this->updateAntrianPanggil($req->no_rawat);
+				$antrianRes = $req->boolean('from_registrasi') ? null : $this->updateAntrianPanggil($req->no_rawat);
 			}
 			return response()->json([
 				'status'  => 'SUKSES',
@@ -131,63 +131,10 @@ class PemeriksaanRalanController extends Controller
 
 	/**
 	 * Kirim update status antrean Task 1 (Panggil / Mulai Pelayanan Poli) ke BPJS Antrol
-	 * jika config ANTRIAN_ENABLED=true di .env
+	 * jika config ANTRIAN_ENABLED=true di .env (maksimal 1x per no_rawat)
 	 */
 	private function updateAntrianPanggil(string $noRawat): ?array
 	{
-		if (!config('bpjs.antrian.enabled', false)) {
-			return null;
-		}
-
-		try {
-			$regPeriksa = \App\Models\RegPeriksa::where('no_rawat', $noRawat)
-				->with(['pasien', 'poliklinik.maping'])
-				->first();
-
-			if (!$regPeriksa) {
-				return null;
-			}
-
-			$kdPoliPcare = $regPeriksa->poliklinik->maping->kd_poli_pcare ?? '';
-			if (empty($kdPoliPcare)) {
-				return null;
-			}
-
-			$noPeserta = trim($regPeriksa->pasien->no_peserta ?? '');
-			if ($noPeserta === '-' || strtolower($noPeserta) === 'null') {
-				$noPeserta = '';
-			}
-
-			$waktu = (int) (microtime(true) * 1000);
-			$payload = [
-				'tanggalperiksa' => date('Y-m-d', strtotime($regPeriksa->tgl_registrasi)),
-				'kodepoli'       => $kdPoliPcare,
-				'nomorkartu'     => $noPeserta,
-				'status'         => 1, // 1 = Mulai Pelayanan Poli / Panggil
-				'waktu'          => $waktu,
-			];
-
-			$antrianService = new \App\Services\Bpjs\Antrian\AntrianService();
-			$res = $antrianService->panggil($payload);
-
-			\Illuminate\Support\Facades\Log::info("[ANTRIAN PANGGIL TASK 1] CPPT no_rawat: {$noRawat}", [
-				'payload'  => $payload,
-				'response' => $res,
-			]);
-
-			$code = $res['metadata']['code'] ?? $res['metaData']['code'] ?? 500;
-			$msg  = $res['metadata']['message'] ?? $res['metaData']['message'] ?? ($res['response'] ?? 'Gagal update status antrean');
-
-			return [
-				'code'    => (int) $code,
-				'message' => is_string($msg) ? $msg : json_encode($msg),
-			];
-		} catch (\Throwable $e) {
-			\Illuminate\Support\Facades\Log::error("[ANTRIAN PANGGIL TASK 1 ERROR] no_rawat: {$noRawat} - " . $e->getMessage());
-			return [
-				'code'    => 500,
-				'message' => $e->getMessage(),
-			];
-		}
+		return (new \App\Services\Bpjs\Antrian\AntrianService())->panggilSekali($noRawat);
 	}
 }

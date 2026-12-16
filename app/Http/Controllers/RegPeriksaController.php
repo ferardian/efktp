@@ -123,6 +123,9 @@ class RegPeriksaController extends Controller
 				if (!$request->stts == 'Dirawat') {
 					$this->updateSql(new RegPeriksa(), $data, ['no_rawat' => $request->no_rawat]);
 				}
+				if ($request->stts === 'Berkas Diterima') {
+					(new \App\Services\Bpjs\Antrian\AntrianService())->panggilSekali($request->no_rawat);
+				}
 			}
 		} catch (QueryException $e) {
 			return response()->json($e->errorInfo, 500);

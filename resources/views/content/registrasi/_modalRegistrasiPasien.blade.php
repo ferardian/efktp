@@ -588,6 +588,7 @@
                     data['instruksi'] = data.instruksi || '-';
                     data['kesadaran'] = data.kesadaran || 'Compos Mentis';
                     data['pemeriksaan'] = data.pemeriksaan || '-';
+                    data['from_registrasi'] = 1;
                     $.post(`{{ url('/pemeriksaan/ralan/create') }}`, data);
                 }
 

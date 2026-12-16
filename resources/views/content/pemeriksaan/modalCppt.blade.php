@@ -324,6 +324,12 @@
         function showCpptRalan(no_rawat) {
 
             getRegDetail(no_rawat).done((response) => {
+                if (response && response.stts === 'Belum') {
+                    $.post(`{{ url('/bridging/antrean/panggil-sekali') }}`, {
+                        _token: `{{ csrf_token() }}`,
+                        no_rawat: no_rawat,
+                    });
+                }
                 const {
                     pasien,
                     pemeriksaan_ralan,

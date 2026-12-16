@@ -4,7 +4,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="sidebar-brand-wrap w-100 py-2 px-2 mb-2">
+        <div class="sidebar-brand-wrap py-2 px-2 mb-lg-2">
             <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none">
                 <img src="data:image/png;base64,{{ base64_encode($data->logo) }}" alt="Logo" width="32" height="32" class="rounded-2 border p-1 bg-white flex-shrink-0">
                 <div class="navbar-brand-text overflow-hidden">
@@ -135,6 +135,9 @@
         color: #1d4ed8;
     }
     @media (min-width: 992px) {
+        #appSidebar .sidebar-brand-wrap {
+            width: 100%;
+        }
         #appSidebar.navbar-vertical {
             position: fixed !important;
             top: 0;
@@ -192,6 +195,30 @@
             border-radius: 8px;
             box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
             z-index: 1060;
+        }
+    }
+    @media (max-width: 991.98px) {
+        #appSidebar > .container-fluid {
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        #appSidebar .sidebar-brand-wrap {
+            flex: 1 1 0%;
+            min-width: 0;
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-top: 0.25rem !important;
+            padding-bottom: 0.25rem !important;
+        }
+        #appSidebar .navbar-nav.flex-row {
+            flex-shrink: 0;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        #appSidebar #sidebar-menu {
+            width: 100%;
+            flex-basis: 100%;
         }
     }
     #appSidebar .navbar-collapse {

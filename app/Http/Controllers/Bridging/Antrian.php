@@ -86,6 +86,20 @@ class Antrian extends Controller
     }
 
     /**
+     * Kirim antrean/panggil (status 1 = mulai dilayani) maksimal 1x per no_rawat
+     */
+    public function panggilSekali(Request $request): JsonResponse
+    {
+        $noRawat = $request->input('no_rawat', '');
+        if (empty($noRawat)) {
+            return response()->json(['code' => 422, 'message' => 'no_rawat wajib diisi'], 422);
+        }
+
+        $result = $this->antrian->panggilSekali($noRawat);
+        return response()->json($result ?? ['code' => 200, 'message' => 'Antrian BPJS tidak aktif / skipped']);
+    }
+
+    /**
      * Batalkan antrian pasien
      */
     public function batal(Request $request): JsonResponse
