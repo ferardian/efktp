@@ -141,27 +141,27 @@ class SatuSehatEpisodeOfCareService
                 'label'   => 'Pemeriksaan Kehamilan (ANC)'
             ],
             'TB' => [
-                'code'    => 'TB',
-                'display' => 'Tuberculosis Program',
+                'code'    => 'TB-SO',
+                'display' => 'Tuberkulosis Sensitif Obat',
                 'system'  => 'http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type',
                 'label'   => 'Program Tuberkulosis (TB)'
             ],
             'DM' => [
-                'code'    => 'DM',
-                'display' => 'Diabetes Mellitus Care',
-                'system'  => 'http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type',
+                'code'    => 'diab',
+                'display' => 'Diabetes',
+                'system'  => 'http://terminology.hl7.org/CodeSystem/episodeofcare-type',
                 'label'   => 'Pengelolaan Diabetes Mellitus'
             ],
             'HT' => [
-                'code'    => 'HT',
-                'display' => 'Hypertension Care',
-                'system'  => 'http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type',
+                'code'    => 'hacc',
+                'display' => 'Home and Community Care',
+                'system'  => 'http://terminology.hl7.org/CodeSystem/episodeofcare-type',
                 'label'   => 'Pengelolaan Hipertensi'
             ],
             default => [
-                'code'    => 'UMUM',
-                'display' => 'General Episode of Care',
-                'system'  => 'http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type',
+                'code'    => 'hacc',
+                'display' => 'Home and Community Care',
+                'system'  => 'http://terminology.hl7.org/CodeSystem/episodeofcare-type',
                 'label'   => 'Episode Perawatan Umum'
             ]
         };
