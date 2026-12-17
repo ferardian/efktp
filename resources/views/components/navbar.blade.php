@@ -11,7 +11,7 @@
                     <div class="fw-bold text-body text-truncate" style="font-size: 0.9rem; letter-spacing: 0.1px;">
                         {{ substr($data->nama_instansi, 0, 22) }}{{ strlen($data->nama_instansi) > 22 ? '...' : '' }}
                     </div>
-                    <div class="text-muted" style="font-size: 0.68rem;">SIMRS &amp; e-FKTP</div>
+                    <div class="text-muted" style="font-size: 0.68rem;">RME &amp; e-FKTP</div>
                 </div>
             </a>
         </div>
@@ -102,7 +102,7 @@
         padding: 2px 6px;
         border-radius: 999px;
     }
-    #appSidebar .dropdown-menu {
+    #appSidebar #sidebar-menu .dropdown-menu {
         background: transparent;
         border: none;
         border-left: 1px solid var(--tblr-border-color, #e2e8f0);
@@ -110,7 +110,17 @@
         padding: 2px 0 2px 6px;
         box-shadow: none;
     }
-    #appSidebar .dropdown-item {
+    #appSidebar .navbar-nav.flex-row .dropdown-menu {
+        position: absolute;
+        background: var(--tblr-bg-surface, #ffffff);
+        border: 1px solid var(--tblr-border-color, #e2e8f0);
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+        margin: 0.35rem 0 0;
+        padding: 0.35rem;
+        z-index: 1060;
+    }
+    #appSidebar #sidebar-menu .dropdown-item {
         border-radius: 6px;
         padding: 0.4rem 0.65rem;
         font-size: 0.8rem;
@@ -121,7 +131,7 @@
         align-items: flex-start;
         line-height: 1.35;
     }
-    #appSidebar .dropdown-item > i {
+    #appSidebar #sidebar-menu .dropdown-item > i {
         flex-shrink: 0;
         margin-top: 2px;
     }
@@ -129,8 +139,8 @@
         white-space: normal;
         line-height: 1.3;
     }
-    #appSidebar .dropdown-item:hover,
-    #appSidebar .dropdown-item.active {
+    #appSidebar #sidebar-menu .dropdown-item:hover,
+    #appSidebar #sidebar-menu .dropdown-item.active {
         background: rgba(32, 107, 196, 0.08);
         color: #1d4ed8;
     }
