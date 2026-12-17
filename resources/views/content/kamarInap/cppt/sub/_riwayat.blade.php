@@ -262,10 +262,13 @@
                     const catatanHtml = v.catatan_dpjp ? `<div class="mt-1 small"><strong>Catatan DPJP:</strong> ${v.catatan_dpjp}</div>` : '';
                     const waktuHtml = v.status !== 'Menunggu Verifikasi' ? `<div class="small text-muted">Oleh: <strong>${verifNama}</strong> • ${tglVerif}</div>` : '';
                     const stempelHtml = v.status === 'Terverifikasi'
-                        ? `<div style="border: 2px solid #15803d; outline: 1px solid #15803d; outline-offset: 2px; border-radius: 6px; padding: 4px 10px; color: #15803d; background: rgba(21,128,61,0.06); transform: rotate(-2deg); text-align: center; line-height: 1.2;">
-                                <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; border-bottom: 1px dashed #15803d; padding-bottom: 2px; margin-bottom: 2px;">✓ TERVERIFIKASI DPJP</div>
-                                <div style="font-size: 0.68rem; font-weight: 700;">${verifNama}</div>
-                                <div style="font-size: 0.62rem;">${tglVerif}</div>
+                        ? `<div style="display: inline-flex; align-items: center; gap: 8px; border: 2px solid #15803d; outline: 1px solid #15803d; outline-offset: 2px; border-radius: 6px; padding: 4px 10px; color: #15803d; background: rgba(21,128,61,0.06); transform: rotate(-2deg); line-height: 1.2;">
+                                ${v.qr_png ? `<img src="${v.qr_png}" alt="QR Verifikasi" style="width: 40px; height: 40px; flex-shrink: 0; background: #fff; padding: 2px; border-radius: 3px;">` : ''}
+                                <div style="text-align: center;">
+                                    <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; border-bottom: 1px dashed #15803d; padding-bottom: 2px; margin-bottom: 2px;">✓ TERVERIFIKASI DPJP</div>
+                                    <div style="font-size: 0.68rem; font-weight: 700;">${verifNama}</div>
+                                    <div style="font-size: 0.62rem;">${tglVerif}</div>
+                                </div>
                            </div>`
                         : (v.status === 'Perlu Revisi'
                             ? `<div style="border: 2px solid #b91c1c; outline: 1px solid #b91c1c; outline-offset: 2px; border-radius: 6px; padding: 4px 10px; color: #b91c1c; background: rgba(185,28,28,0.06); transform: rotate(-2deg); text-align: center; line-height: 1.2;">

@@ -12,6 +12,7 @@ use App\Traits\Track;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Milon\Barcode\DNS2D;
 use Yajra\DataTables\DataTables;
 
 class PemeriksaanRanapController extends Controller
@@ -41,15 +42,20 @@ class PemeriksaanRanapController extends Controller
                 ->where('tgl_perawatan',  $request->tgl_perawatan)
                 ->where('jam_rawat', $request->jam_rawat)
                 ->first();
+            if ($pemeriksaanRanap && $pemeriksaanRanap->verifikasi) {
+                $this->attachQrToVerifikasi($pemeriksaanRanap->verifikasi);
+            }
         } else if ($request->tglCppt1 && $request->tglCppt2) {
             $pemeriksaanRanap = $pemeriksaanRanap
                 ->whereBetween('tgl_perawatan', [
                     date('Y-m-d', strtotime($request->tglCppt1)),
                     date('Y-m-d', strtotime($request->tglCppt2))])
                 ->get();
+            $this->attachQrToCollection($pemeriksaanRanap);
             return response()->json($pemeriksaanRanap);
         } else {
             $pemeriksaanRanap = $pemeriksaanRanap->get();
+            $this->attachQrToCollection($pemeriksaanRanap);
             if ($request->datatable) {
                 return DataTables::of($pemeriksaanRanap)->make(true);
             }
@@ -323,10 +329,15 @@ class PemeriksaanRanapController extends Controller
             ]
         );
 
+        $freshVerif = $verif->fresh(['dpjp', 'verifikator']);
+        if ($freshVerif) {
+            $this->attachQrToVerifikasi($freshVerif);
+        }
+
         return response()->json([
             'status'  => 'SUKSES',
             'message' => $request->status === 'Terverifikasi' ? 'CPPT berhasil diverifikasi' : 'CPPT ditandai perlu revisi',
-            'data'    => $verif->fresh(['dpjp', 'verifikator']),
+            'data'    => $freshVerif,
         ]);
     }
 
@@ -430,5 +441,37 @@ class PemeriksaanRanapController extends Controller
             ->where('no_rawat', $noRawat)
             ->where('kd_dokter', $kdDokterLogin)
             ->exists();
+    }
+
+    private function attachQrToCollection($collection): void
+    {
+        if (!$collection || $collection->isEmpty()) {
+            return;
+        }
+        $instansi = Setting::value('nama_instansi') ?? 'e-FKTP';
+        foreach ($collection as $item) {
+            if ($item->verifikasi ?? null) {
+                $this->attachQrToVerifikasi($item->verifikasi, $instansi);
+            }
+        }
+    }
+
+    private function attachQrToVerifikasi($verif, ?string $instansi = null): void
+    {
+        if (!$verif || $verif->status !== 'Terverifikasi') {
+            return;
+        }
+        $instansi = $instansi ?: (Setting::value('nama_instansi') ?? 'e-FKTP');
+        $dpjpNama = $verif->verifikator->nm_dokter ?? $verif->dpjp->nm_dokter ?? '-';
+        $dpjpKode = $verif->kd_dokter_verifikator ?? $verif->kd_dokter_dpjp ?? '-';
+        $waktu = $verif->verified_at ? $verif->verified_at->format('d/m/Y H:i:s') : '-';
+
+        $qrText = "TERVERIFIKASI DPJP\nFaskes: {$instansi}\nNo. Rawat: {$verif->no_rawat}\nDPJP: {$dpjpNama} ({$dpjpKode})\nWaktu: {$waktu}";
+        try {
+            $png = (new DNS2D())->getBarcodePNG($qrText, 'QRCODE', 3, 3, [21, 128, 61]);
+            $verif->setAttribute('qr_png', 'data:image/png;base64,' . $png);
+        } catch (\Throwable $e) {
+            $verif->setAttribute('qr_png', null);
+        }
     }
 }

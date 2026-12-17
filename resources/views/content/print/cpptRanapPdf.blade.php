@@ -144,12 +144,20 @@
                     <td style="vertical-align: top; text-align: center;">
                         @php $verif = $item->verifikasi ?? null; @endphp
                         @if($verif && $verif->status === 'Terverifikasi')
+                            @php
+                                $dpjpNamaQr = $verif->verifikator->nm_dokter ?? $verif->dpjp->nm_dokter ?? '-';
+                                $dpjpKodeQr = $verif->kd_dokter_verifikator ?? $verif->kd_dokter_dpjp ?? '-';
+                                $waktuQr = $verif->verified_at ? $verif->verified_at->format('d/m/Y H:i:s') : '-';
+                                $qrPayload = "TERVERIFIKASI DPJP\nFaskes: " . ($setting->nama_instansi ?? 'e-FKTP') . "\nNo. Rawat: {$verif->no_rawat}\nDPJP: {$dpjpNamaQr} ({$dpjpKodeQr})\nWaktu: {$waktuQr}";
+                                $qrBase64 = (new \Milon\Barcode\DNS2D())->getBarcodePNG($qrPayload, 'QRCODE', 3, 3, [21, 128, 61]);
+                            @endphp
                             <div style="display: inline-block; border: 2px solid #15803d; outline: 1px solid #15803d; outline-offset: 2px; border-radius: 4px; padding: 3px 6px; margin: 2px auto 4px auto; color: #15803d; background: rgba(21, 128, 61, 0.05); transform: rotate(-2deg);">
                                 <div style="font-size: 8px; font-weight: bold; letter-spacing: 0.6px; border-bottom: 1px dashed #15803d; padding-bottom: 1px; margin-bottom: 2px;">
                                     &check; TERVERIFIKASI DPJP
                                 </div>
+                                <img src="data:image/png;base64,{{ $qrBase64 }}" style="width: 38px; height: 38px; margin: 2px auto; display: block; background: #fff; padding: 1px;" alt="QR">
                                 <div style="font-size: 7.5px; font-weight: bold; color: #14532d;">
-                                    {{ $verif->verifikator->nm_dokter ?? $verif->dpjp->nm_dokter ?? '-' }}
+                                    {{ $dpjpNamaQr }}
                                 </div>
                                 @if($verif->verified_at)
                                     <div style="font-size: 7px; color: #166534;">
