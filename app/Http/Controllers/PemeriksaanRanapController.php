@@ -138,6 +138,11 @@ class PemeriksaanRanapController extends Controller
             'kesadaran' => $request->kesadaran,
         ];
 
+        $loggedInNik = session()->get('pegawai')->nik ?? session()->get('nik') ?? null;
+        if ($loggedInNik && $loggedInNik !== $key['nip']) {
+            return response()->json(['message' => 'Hanya pembuat CPPT yang dapat mengubah catatan ini'], 403);
+        }
+
         if (Schema::hasTable('verifikasi_cppt_ranap')) {
             $existingVerif = VerifikasiCpptRanap::where([
                 'no_rawat'      => $key['no_rawat'],
@@ -145,8 +150,8 @@ class PemeriksaanRanapController extends Controller
                 'jam_rawat'     => $key['jam_rawat'],
             ])->first();
 
-            if ($existingVerif && $existingVerif->status === 'Terverifikasi' && !$this->isAuthorizedDpjp($key['no_rawat'], $existingVerif->kd_dokter_dpjp)) {
-                return response()->json(['message' => 'CPPT konsulan sudah diverifikasi oleh DPJP dan tidak dapat diubah'], 403);
+            if ($existingVerif && $existingVerif->status === 'Terverifikasi') {
+                return response()->json(['message' => 'CPPT sudah diverifikasi oleh DPJP dan terkunci'], 403);
             }
         }
 
@@ -198,10 +203,16 @@ class PemeriksaanRanapController extends Controller
             'tgl_perawatan' => $request->tgl_perawatan,
             'jam_rawat' => $request->jam_rawat,
         ];
+        $loggedInNik = session()->get('pegawai')->nik ?? session()->get('nik') ?? null;
+        $cpptOwnerNip = $request->nip ?? PemeriksaanRanap::where($key)->value('nip');
+        if ($loggedInNik && $cpptOwnerNip && $loggedInNik !== $cpptOwnerNip) {
+            return response()->json(['message' => 'Hanya pembuat CPPT yang dapat menghapus catatan ini'], 403);
+        }
+
         if (Schema::hasTable('verifikasi_cppt_ranap')) {
             $existingVerif = VerifikasiCpptRanap::where($key)->first();
-            if ($existingVerif && $existingVerif->status === 'Terverifikasi' && !$this->isAuthorizedDpjp($key['no_rawat'], $existingVerif->kd_dokter_dpjp)) {
-                return response()->json(['message' => 'CPPT konsulan sudah diverifikasi oleh DPJP dan tidak dapat dihapus'], 403);
+            if ($existingVerif && $existingVerif->status === 'Terverifikasi') {
+                return response()->json(['message' => 'CPPT sudah diverifikasi oleh DPJP dan terkunci'], 403);
             }
         }
         try {
