@@ -130,20 +130,33 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="input-group mb-3">
-                        <input type="text" id="keywordLookup" class="form-control" placeholder="Ketik Nama atau NIK...">
-                        <button class="btn btn-primary" type="button" onclick="searchLookupPegawai()">
-                            <i class="ti ti-search me-1"></i> Cari
-                        </button>
+                    <div class="row g-2 mb-2 align-items-center">
+                        <div class="col-md-6">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="ti ti-search"></i></span>
+                                <input type="text" id="keywordLookup" class="form-control" placeholder="Ketik Nama, NIK/Kode, atau Jabatan...">
+                                <button class="btn btn-primary" type="button" onclick="searchLookupPegawai()">
+                                    Cari
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-wrap justify-content-md-end gap-1">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-primary lookup-filter-btn active" data-filter="all" onclick="setLookupFilter('all', this)">Semua</button>
+                                <button type="button" class="btn btn-outline-warning lookup-filter-btn" data-filter="no_user" onclick="setLookupFilter('no_user', this)">Belum Punya Akun</button>
+                                <button type="button" class="btn btn-outline-success lookup-filter-btn" data-filter="dokter" onclick="setLookupFilter('dokter', this)">Dokter</button>
+                                <button type="button" class="btn btn-outline-info lookup-filter-btn" data-filter="petugas" onclick="setLookupFilter('petugas', this)">Petugas</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="table-responsive" style="max-height: 400px;">
-                        <table class="table table-hover table-sm" id="tableLookupPegawai">
-                            <thead>
+                    <div class="table-responsive" style="max-height: 420px;">
+                        <table class="table table-hover table-sm align-middle" id="tableLookupPegawai">
+                            <thead class="sticky-top bg-light">
                                 <tr>
-                                    <th>NIK</th>
-                                    <th>Nama</th>
-                                    <th>Jabatan</th>
-                                    <th>Unit/Dept</th>
+                                    <th>NIK / Kode</th>
+                                    <th>Nama &amp; Kategori</th>
+                                    <th>Jabatan / Unit</th>
+                                    <th>Status Akun</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -333,48 +346,107 @@
         }
 
         // LOOKUP PEGAWAI
+        let _lookupResults = [];
+        let _lookupFilter = 'all';
+        let _lookupTimer = null;
+
         function showLookupPegawai() {
             $('#modalLookupPegawai').modal('show');
-            $('#keywordLookup').val('').focus();
-            $('#listLookupPegawai').html('<tr><td colspan="5" class="text-center text-muted">Silakan ketik nama atau NIK untuk mencari</td></tr>');
+            $('#keywordLookup').val('');
+            _lookupFilter = 'all';
+            $('.lookup-filter-btn').each(function() {
+                const f = $(this).data('filter');
+                $(this).removeClass('active btn-primary btn-warning btn-success btn-info btn-outline-primary btn-outline-warning btn-outline-success btn-outline-info');
+                $(this).addClass(f === 'all' ? 'btn-primary active' : (f === 'no_user' ? 'btn-outline-warning' : (f === 'dokter' ? 'btn-outline-success' : 'btn-outline-info')));
+            });
+            setTimeout(() => $('#keywordLookup').focus(), 200);
+            searchLookupPegawai();
         }
 
-        $('#keywordLookup').on('keypress', function(e) {
-            if (e.which == 13) searchLookupPegawai();
+        $('#keywordLookup').on('input', function() {
+            clearTimeout(_lookupTimer);
+            _lookupTimer = setTimeout(() => searchLookupPegawai(), 250);
         });
 
+        $('#keywordLookup').on('keypress', function(e) {
+            if (e.which == 13) {
+                clearTimeout(_lookupTimer);
+                searchLookupPegawai();
+            }
+        });
+
+        function setLookupFilter(filter, el) {
+            _lookupFilter = filter;
+            $('.lookup-filter-btn').each(function() {
+                const f = $(this).data('filter');
+                $(this).removeClass('active btn-primary btn-warning btn-success btn-info btn-outline-primary btn-outline-warning btn-outline-success btn-outline-info');
+                if (f === filter) {
+                    const cls = f === 'no_user' ? 'btn-warning' : (f === 'dokter' ? 'btn-success' : (f === 'petugas' ? 'btn-info' : 'btn-primary'));
+                    $(this).addClass(`${cls} active`);
+                } else {
+                    const cls = f === 'no_user' ? 'btn-outline-warning' : (f === 'dokter' ? 'btn-outline-success' : (f === 'petugas' ? 'btn-outline-info' : 'btn-outline-primary'));
+                    $(this).addClass(cls);
+                }
+            });
+            renderLookupPegawaiTable();
+        }
+
         function searchLookupPegawai() {
-            const keyword = $('#keywordLookup').val();
-            if (keyword.length < 3) {
-                showToast('Ketik minimal 3 karakter', 'warning');
+            const keyword = ($('#keywordLookup').val() || '').trim();
+            $('#listLookupPegawai').html('<tr><td colspan="5" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div> Memuat data dokter &amp; petugas...</td></tr>');
+
+            $.get("{{ url('/pegawai/search') }}", { keyword: keyword }).done((data) => {
+                _lookupResults = Array.isArray(data) ? data : [];
+                renderLookupPegawaiTable();
+            }).fail(() => {
+                $('#listLookupPegawai').html('<tr><td colspan="5" class="text-center text-danger py-3">Gagal memuat data pegawai.</td></tr>');
+            });
+        }
+
+        function renderLookupPegawaiTable() {
+            const filtered = _lookupResults.filter(p => {
+                if (_lookupFilter === 'no_user') return !p.has_user;
+                if (_lookupFilter === 'dokter') return p.kategori === 'dokter';
+                if (_lookupFilter === 'petugas') return p.kategori === 'petugas';
+                return true;
+            });
+
+            if (!filtered.length) {
+                $('#listLookupPegawai').html('<tr><td colspan="5" class="text-center text-muted py-3">Data tidak ditemukan.</td></tr>');
                 return;
             }
 
-            $('#listLookupPegawai').html('<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div> Mencari...</td></tr>');
+            const html = filtered.map(p => {
+                const katBadge = p.kategori === 'dokter'
+                    ? '<span class="badge bg-green-lt text-green ms-1">Dokter</span>'
+                    : (p.kategori === 'petugas'
+                        ? '<span class="badge bg-blue-lt text-blue ms-1">Petugas</span>'
+                        : '<span class="badge bg-secondary-lt ms-1">Pegawai</span>');
+                const akunBadge = p.has_user
+                    ? '<span class="badge bg-success-lt text-success">Sudah ada user</span>'
+                    : '<span class="badge bg-yellow-lt text-yellow">Belum punya user</span>';
+                const unit = p.departemen && p.departemen.nm_dep ? `<div class="small text-muted">${p.departemen.nm_dep}</div>` : '';
+                const actionBtn = p.has_user
+                    ? `<button class="btn btn-sm btn-outline-warning" onclick="editUserFromLookup('${p.nik}')" title="Edit hak akses user ini"><i class="ti ti-pencil me-1"></i>Edit User</button>`
+                    : `<button class="btn btn-sm btn-primary" onclick="pickPegawai('${p.nik}')"><i class="ti ti-check me-1"></i>Pilih</button>`;
 
-            $.get("{{ url('/pegawai/search') }}", { keyword: keyword }).done((data) => {
-                let html = '';
-                if (data.length > 0) {
-                    data.forEach(p => {
-                        html += `
-                            <tr>
-                                <td>${p.nik}</td>
-                                <td>${p.nama}</td>
-                                <td>${p.jbtn}</td>
-                                <td>${p.departemen ? p.departemen.nm_dep : '-'}</td>
-                                <td class="text-end">
-                                    <button class="btn btn-sm btn-primary" onclick="pickPegawai('${p.nik}')">
-                                        Pilih
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
-                    });
-                } else {
-                    html = '<tr><td colspan="5" class="text-center text-danger">Data tidak ditemukan</td></tr>';
-                }
-                $('#listLookupPegawai').html(html);
-            });
+                return `
+                    <tr>
+                        <td><span class="font-monospace fw-semibold">${p.nik}</span></td>
+                        <td><strong>${p.nama}</strong>${katBadge}</td>
+                        <td><div>${p.jbtn || '-'}</div>${unit}</td>
+                        <td>${akunBadge}</td>
+                        <td class="text-end">${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            $('#listLookupPegawai').html(html);
+        }
+
+        function editUserFromLookup(nik) {
+            $('#modalLookupPegawai').modal('hide');
+            editUser(nik);
         }
 
         function pickPegawai(nik) {
