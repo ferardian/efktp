@@ -67,11 +67,12 @@ class PegawaiController extends Controller
                 $nik = (string) $p->nik;
                 $seen[$nik] = true;
                 $kategori = $p->dokter ? 'dokter' : (isset($petugasNips[$nik]) ? 'petugas' : 'pegawai');
+                $depRel = $p->relationLoaded('departemen') ? $p->getRelation('departemen') : null;
                 $items[] = [
                     'nik'        => $nik,
                     'nama'       => (string) ($p->nama ?? '-'),
                     'jbtn'       => (string) ($p->jbtn ?: '-'),
-                    'departemen' => $p->departemen ? ['nm_dep' => (string) $p->departemen->nm_dep] : null,
+                    'departemen' => is_object($depRel) ? ['nm_dep' => (string) $depRel->nm_dep] : null,
                     'kategori'   => $kategori,
                     'has_user'   => isset($existingUsernames[$nik]),
                 ];
