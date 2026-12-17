@@ -613,11 +613,26 @@
             })
         })
         kelurahan.on('select2:select', (e) => {
-            const nmKelurahan = e.currentTarget.value.toUpperCase();
+            const selected = e.params?.data || {};
+            if (selected.detail) {
+                const d = selected.detail;
+                if (d.kd_kec && d.nm_kec) {
+                    kecamatan.append(new Option(d.nm_kec, d.kd_kec, true, true)).trigger('change');
+                }
+                if (d.kd_kab && d.nm_kab) {
+                    kabupaten.append(new Option(d.nm_kab, d.kd_kab, true, true)).trigger('change');
+                }
+                if (d.kd_prop && d.nm_prop) {
+                    propinsi.append(new Option(d.nm_prop, d.kd_prop, true, true)).trigger('change');
+                }
+                return;
+            }
+            const nmKelurahan = (e.currentTarget.value || '').toUpperCase();
+            if (!nmKelurahan || nmKelurahan === '-') return;
             $.post(`{{ url('/kelurahan') }}`, {
                 kelurahan: nmKelurahan,
             }).done((response) => {
-                if (response.message == 'SUKSES') {
+                if (response && response.message == 'SUKSES') {
                     toast();
                     const option = new Option(nmKelurahan, response.id, true, true);
                     kelurahan.append(option).trigger('change');
@@ -625,11 +640,13 @@
             })
         })
         kecamatan.on('select2:select', (e) => {
-            const nmKecamatan = e.currentTarget.value.toUpperCase();
+            if (e.params?.data?.detail) return;
+            const nmKecamatan = (e.currentTarget.value || '').toUpperCase();
+            if (!nmKecamatan || nmKecamatan === '-') return;
             $.post(`{{ url('/kecamatan') }}`, {
                 kecamatan: nmKecamatan,
             }).done((response) => {
-                if (response.message == 'SUKSES') {
+                if (response && response.message == 'SUKSES') {
                     toast();
                     const option = new Option(nmKecamatan, response.id, true, true);
                     kecamatan.append(option).trigger('change');
@@ -637,11 +654,13 @@
             })
         })
         kabupaten.on('select2:select', (e) => {
-            const nmKabupaten = e.currentTarget.value.toUpperCase();
+            if (e.params?.data?.detail) return;
+            const nmKabupaten = (e.currentTarget.value || '').toUpperCase();
+            if (!nmKabupaten || nmKabupaten === '-') return;
             $.post(`{{ url('/kabupaten') }}`, {
                 kabupaten: nmKabupaten,
             }).done((response) => {
-                if (response.message == 'SUKSES') {
+                if (response && response.message == 'SUKSES') {
                     toast();
                     const option = new Option(nmKabupaten, response.id, true, true);
                     kabupaten.append(option).trigger('change');
@@ -649,11 +668,13 @@
             })
         })
         propinsi.on('select2:select', (e) => {
-            const nmPropinsi = e.currentTarget.value.toUpperCase();
+            if (e.params?.data?.detail) return;
+            const nmPropinsi = (e.currentTarget.value || '').toUpperCase();
+            if (!nmPropinsi || nmPropinsi === '-') return;
             $.post(`{{ url('/propinsi') }}`, {
                 propinsi: nmPropinsi,
             }).done((response) => {
-                if (response.message == 'SUKSES') {
+                if (response && response.message == 'SUKSES') {
                     toast();
                     const option = new Option(nmPropinsi, response.id, true, true);
                     propinsi.append(option).trigger('change');

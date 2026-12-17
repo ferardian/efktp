@@ -215,6 +215,17 @@
                     <textarea class="form-control" rows="6" value="-" onfocus="return removeZero(this)" onblur="isEmpty(this)" name="rtl">-</textarea>
                 </div>
             </div>
+            <div class="col-12 mt-2">
+                <div class="p-2 rounded border bg-azure-lt d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <label class="form-check form-switch mb-0" style="cursor: pointer;">
+                        <input class="form-check-input" type="checkbox" id="konsulDpjpRanap" name="konsul_dpjp" value="1">
+                        <span class="form-check-label fw-semibold text-dark">
+                            <i class="ti ti-stethoscope me-1 text-azure"></i> Konsulkan CPPT ini ke DPJP untuk Verifikasi
+                        </span>
+                    </label>
+                    <small class="text-muted">DPJP: <strong id="lblKonsulDpjpRanap">-</strong></small>
+                </div>
+            </div>
     </fieldset>
 </form>
 

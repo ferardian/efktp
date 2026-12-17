@@ -898,7 +898,7 @@ function selectMappingDokterPcare(element, parrent) {
 function selectKelurahan(element, parrent) {
     const select2 = element.select2({
         dropdownParent: parrent,
-        delay: 2,
+        delay: 250,
         scrollAfterSelect: true,
         tags: true,
         ajax: {
@@ -906,27 +906,54 @@ function selectKelurahan(element, parrent) {
             dataType: 'JSON',
 
             data: (params) => {
-                const query = {
-                    kelurahan: params.term
-                }
-                return query
+                return {
+                    kelurahan: params.term || '',
+                    kd_kec: parrent ? (parrent.find('select[name=kd_kec]').val() || '') : '',
+                    kd_kab: parrent ? (parrent.find('select[name=kd_kab]').val() || '') : '',
+                    kd_prop: parrent ? (parrent.find('select[name=kd_prop]').val() || '') : '',
+                };
             },
             processResults: (data) => {
                 return {
                     results: data.map((item) => {
-                        const items = {
+                        return {
                             id: item.kd_kel,
                             text: item.nm_kel,
                             detail: item
-                        }
-                        return items;
+                        };
                     })
-                }
+                };
             }
-
         },
+        templateResult: (data) => {
+            if (!data.id || !data.detail) {
+                return data.text;
+            }
+            const d = data.detail;
+            const parts = [];
+            if (d.nm_kec && d.nm_kec !== '-') parts.push(`Kec. ${d.nm_kec}`);
+            if (d.nm_kab && d.nm_kab !== '-') parts.push(d.nm_kab);
+            if (d.nm_prop && d.nm_prop !== '-') parts.push(d.nm_prop);
+            if (!parts.length) {
+                return data.text;
+            }
+            const prefix = d.is_hierarchical === false ? 'Riwayat: ' : '';
+            const wrap = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'fw-semibold';
+            title.textContent = data.text;
+            const sub = document.createElement('small');
+            sub.className = 'd-block';
+            sub.style.fontSize = '0.72rem';
+            sub.style.color = 'inherit';
+            sub.style.opacity = '0.82';
+            sub.textContent = `${prefix}${parts.join(' • ')}`;
+            wrap.appendChild(title);
+            wrap.appendChild(sub);
+            return wrap;
+        },
+        templateSelection: (data) => data.text,
         cache: true
-
     });
     const option = new Option('-', 1, true, true);
     element.append(option).trigger('change');
@@ -945,7 +972,9 @@ function selectKecamatan(element, parrent) {
 
             data: (params) => {
                 const query = {
-                    kecamatan: params.term
+                    kecamatan: params.term || '',
+                    kd_kab: parrent ? (parrent.find('select[name=kd_kab]').val() || '') : '',
+                    kd_prop: parrent ? (parrent.find('select[name=kd_prop]').val() || '') : '',
                 }
                 return query
             },
@@ -983,7 +1012,8 @@ function selectKabupaten(element, parrent) {
 
             data: (params) => {
                 const query = {
-                    kabupaten: params.term
+                    kabupaten: params.term || '',
+                    kd_prop: parrent ? (parrent.find('select[name=kd_prop]').val() || '') : '',
                 }
                 return query
             },

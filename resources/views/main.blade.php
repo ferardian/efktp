@@ -360,7 +360,7 @@
     @yield('contents')
     @include('content.satusehat.modal.modal_satusehat_rme')
 </div>
-<div class="offcanvas offcanvas-end offcanvas-dark w-25" tabindex="-1" id="otherMenu" aria-labelledby="otherMenuLabel"
+<div class="offcanvas offcanvas-end offcanvas-dark" style="width: min(88vw, 360px);" tabindex="-1" id="otherMenu" aria-labelledby="otherMenuLabel"
      aria-modal="true" role="dialog">
     @include('components.offcanvas')
 </div>

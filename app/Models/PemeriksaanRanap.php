@@ -23,4 +23,9 @@ class PemeriksaanRanap extends Model
     {
         return $this->belongsTo(Pegawai::class, 'nip', 'nik');
     }
+    function verifikasi()
+    {
+        return $this->hasOne(VerifikasiCpptRanap::class, ['no_rawat', 'tgl_perawatan', 'jam_rawat'], ['no_rawat', 'tgl_perawatan', 'jam_rawat'])
+            ->with(['dpjp', 'verifikator']);
+    }
 }

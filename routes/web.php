@@ -682,6 +682,8 @@ Route::middleware('auth:web,admin')->group(function () {
 	Route::post('pemeriksaan/ranap', [PemeriksaanRanapController::class, 'create']);
 	Route::post('pemeriksaan/ranap/update', [PemeriksaanRanapController::class, 'update']);
 	Route::post('pemeriksaan/ranap/delete', [PemeriksaanRanapController::class, 'delete']);
+	Route::post('pemeriksaan/ranap/verifikasi', [PemeriksaanRanapController::class, 'verifikasi']);
+	Route::post('pemeriksaan/ranap/verifikasi-semua', [PemeriksaanRanapController::class, 'verifikasiSemua']);
 
 	// TINDAKAN DOKTER
 	Route::post('pemeriksaan/tindakan-dokter', [\App\Http\Controllers\TindakanDokterController::class, 'create']);

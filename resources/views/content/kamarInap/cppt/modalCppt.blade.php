@@ -417,6 +417,11 @@
 
                 setSelectAlergi(response.pasien.alergi, alergi)
                 $('#inputCatatanPasienRanap').val(response.pasien?.catatan_pasien?.catatan || '')
+                window.cpptRanapDpjp = {
+                    kd_dokter: response.kd_dokter || '',
+                    nm_dokter: response.dokter?.nm_dokter || '-'
+                };
+                $('#lblKonsulDpjpRanap').text(window.cpptRanapDpjp.nm_dokter);
             })
         }
 
@@ -562,6 +567,7 @@
             const data = getDataForm('formCpptRanap', ['input', 'select', 'textarea']);
             delete data[""];
             data['alergi'] = alergi.val() ? alergi.val().map((item) => item).join(', ') : '';
+            data['konsul_dpjp'] = $('#konsulDpjpRanap').is(':checked') ? 1 : 0;
             const catatanRanapVal = $('#inputCatatanPasienRanap').val() || '';
             $.post(`pemeriksaan/ranap`, data).done((response) => {
                 $.post(`{{ route('pasien.catatan.save') }}`, {
@@ -587,6 +593,7 @@
         function updateCpptRanap(...params) {
             const data = getDataForm('formCpptRanap', ['input', 'select', 'textarea']);
             data['alergi'] = alergi.val() ? alergi.val().map((item) => item).join(', ') : '';
+            data['konsul_dpjp'] = $('#konsulDpjpRanap').is(':checked') ? 1 : 0;
             $.post(`pemeriksaan/ranap/update`, data).done((response) => {
                 alertSuccessAjax().then(() => {
                     createAlergi({
@@ -600,6 +607,7 @@
                     $('#btnSimpanCpptRanap').attr('onclick', 'createCpptRanap()');
                     $('#btnResetCpptRanap').addClass('d-none');
                     $('#btnSalinCpptRanap').addClass('d-none');
+                    $('#konsulDpjpRanap').prop('checked', false);
 
                 });
             }).fail((error) => {
@@ -610,6 +618,7 @@
             $('#btnSimpanCpptRanap').attr('onclick', 'createCpptRanap()');
             $('#btnResetCpptRanap').addClass('d-none');
             $('#btnSalinCpptRanap').addClass('d-none');
+            $('#konsulDpjpRanap').prop('checked', false);
             const no_rawat = formCpptRanap.find('input[name="no_rawat"]').val();
             formCpptRanap.trigger('reset');
             checkJam.prop('checked', false).trigger('change');
@@ -622,6 +631,7 @@
             checkJam.prop('checked', false).trigger('change');
             $('#btnResetCpptRanap').addClass('d-none');
             $('#btnSalinCpptRanap').addClass('d-none');
+            $('#konsulDpjpRanap').prop('checked', false);
             $('#btnSimpanCpptRanap').attr('onclick', 'createCpptRanap()');
         })
 

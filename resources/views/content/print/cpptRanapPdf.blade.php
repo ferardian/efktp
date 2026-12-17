@@ -142,7 +142,45 @@
 
                     <!-- VERIFIKASI DPJP -->
                     <td style="vertical-align: top; text-align: center;">
-                        @if($isDokter)
+                        @php $verif = $item->verifikasi ?? null; @endphp
+                        @if($verif && $verif->status === 'Terverifikasi')
+                            <div style="display: inline-block; border: 2px solid #15803d; outline: 1px solid #15803d; outline-offset: 2px; border-radius: 4px; padding: 3px 6px; margin: 2px auto 4px auto; color: #15803d; background: rgba(21, 128, 61, 0.05); transform: rotate(-2deg);">
+                                <div style="font-size: 8px; font-weight: bold; letter-spacing: 0.6px; border-bottom: 1px dashed #15803d; padding-bottom: 1px; margin-bottom: 2px;">
+                                    &check; TERVERIFIKASI DPJP
+                                </div>
+                                <div style="font-size: 7.5px; font-weight: bold; color: #14532d;">
+                                    {{ $verif->verifikator->nm_dokter ?? $verif->dpjp->nm_dokter ?? '-' }}
+                                </div>
+                                @if($verif->verified_at)
+                                    <div style="font-size: 7px; color: #166534;">
+                                        {{ $verif->verified_at->format('d/m/Y H:i') }}
+                                    </div>
+                                @endif
+                            </div>
+                            @if(!empty($verif->catatan_dpjp))
+                                <div style="font-size: 8px; text-align: left; background: #e8f5e9; padding: 2px 4px; border: 1px solid #c8e6c9; margin-top: 3px;">
+                                    <strong>Catatan DPJP:</strong> {{ $verif->catatan_dpjp }}
+                                </div>
+                            @endif
+                        @elseif($verif && $verif->status === 'Menunggu Verifikasi')
+                            <div style="display: inline-block; border: 1.5px dashed #d97706; border-radius: 4px; padding: 3px 6px; margin: 2px auto 4px auto; color: #b45309; background: #fffbeb;">
+                                <div style="font-size: 7.5px; font-weight: bold;">KONSUL DPJP</div>
+                                <div style="font-size: 7px;">Menunggu Verifikasi</div>
+                            </div>
+                            <div style="font-size: 7.5px; color: #555;">{{ $verif->dpjp->nm_dokter ?? '-' }}</div>
+                        @elseif($verif && $verif->status === 'Perlu Revisi')
+                            <div style="display: inline-block; border: 2px solid #b91c1c; outline: 1px solid #b91c1c; outline-offset: 2px; border-radius: 4px; padding: 3px 6px; margin: 2px auto 4px auto; color: #b91c1c; background: rgba(185, 28, 28, 0.05); transform: rotate(-2deg);">
+                                <div style="font-size: 8px; font-weight: bold; letter-spacing: 0.5px;">PERLU REVISI DPJP</div>
+                                @if($verif->verified_at)
+                                    <div style="font-size: 7px;">{{ $verif->verified_at->format('d/m/Y H:i') }}</div>
+                                @endif
+                            </div>
+                            @if(!empty($verif->catatan_dpjp))
+                                <div style="font-size: 8px; text-align: left; background: #fee2e2; padding: 2px 4px; border: 1px solid #fecaca;">
+                                    {{ $verif->catatan_dpjp }}
+                                </div>
+                            @endif
+                        @elseif($isDokter)
                             <div style="color: #198754; font-weight: bold; font-size: 8.5px; border: 1px solid #198754; padding: 2px; border-radius: 3px; margin-bottom: 4px;">
                                 &check; DPJP / Dokter
                             </div>

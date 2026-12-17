@@ -1,6 +1,6 @@
-<div class="d-none d-md-flex me-3">
-    <a class="nav-link px-0" data-bs-toggle="offcanvas" href="#otherMenu" aria-controls="otherMenu">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+<div class="d-flex align-items-center gap-2 me-1 me-md-3">
+    <a class="nav-link px-1 px-md-0" data-bs-toggle="offcanvas" href="#otherMenu" aria-controls="otherMenu" title="Menu Lainnya &amp; SatuSehat">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
              class="icon icon-tabler icons-tabler-outline icon-tabler-category">
             <path stroke="none" d=" M0 0h24v24H0z" fill="none"/>
@@ -10,7 +10,7 @@
             <path d="M17 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
         </svg>
     </a>
-    <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip"
+    <a href="?theme=dark" class="nav-link px-0 hide-theme-dark d-none d-md-inline-flex" title="Enable dark mode" data-bs-toggle="tooltip"
        data-bs-placement="bottom">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
              stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -18,7 +18,7 @@
             <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
         </svg>
     </a>
-    <a href="?theme=light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip"
+    <a href="?theme=light" class="nav-link px-0 hide-theme-light d-none d-md-inline-flex" title="Enable light mode" data-bs-toggle="tooltip"
        data-bs-placement="bottom">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
              stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">

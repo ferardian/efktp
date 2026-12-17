@@ -7,7 +7,7 @@
             <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
         <span id="notif-ralan-badge" style="display: none;"></span>
     </a>
-    <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end shadow-lg p-0" id="notif-dropdown-menu" style="min-width: 380px; max-width: 420px; font-size: 11px; z-index: 1060;">
+    <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end shadow-lg p-0" id="notif-dropdown-menu" style="font-size: 11px; z-index: 1060;">
         <!-- Header -->
         <div class="card-header d-flex justify-content-between align-items-center py-2 px-3 border-bottom">
             <div>
@@ -63,9 +63,34 @@
 </div>
 
 <!-- Floating Toast Container -->
-<div id="notif-toast-container" class="position-fixed" style="bottom: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 380px; width: 100%;"></div>
+<div id="notif-toast-container" class="position-fixed" style="bottom: 20px; right: 12px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: calc(100vw - 24px); width: 380px;"></div>
 
 <style>
+    #notif-dropdown-menu {
+        width: 390px;
+        max-width: 420px;
+    }
+    @media (max-width: 575.98px) {
+        #notif-dropdown-menu {
+            position: fixed !important;
+            top: 56px !important;
+            left: 8px !important;
+            right: 8px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            transform: none !important;
+            margin: 0 !important;
+        }
+        #notif-dropdown-menu .card-header {
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        #notif-dropdown-menu .notif-controls-bar {
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+    }
     @keyframes bellRing {
         0% { transform: rotate(0); }
         15% { transform: rotate(15deg); }

@@ -15,7 +15,18 @@ class KecamatanController extends Controller
     use Track;
     function get(Request $request)
     {
-        $kecamatan = Kecamatan::where('nm_kec', 'like', "%{$request->kecamatan}%")->limit(10)->get();
+        $term = trim((string) $request->kecamatan);
+        $query = Kecamatan::where('nm_kec', 'like', "%{$term}%");
+
+        $kdKab = trim((string) $request->kd_kab);
+        $kdProp = trim((string) $request->kd_prop);
+        if ($kdKab !== '' && !in_array($kdKab, ['1', '-', '0'], true) && strlen($kdKab) >= 4) {
+            $query->whereRaw('LEFT(CAST(kd_kec AS CHAR), 4) = ?', [$kdKab]);
+        } elseif ($kdProp !== '' && !in_array($kdProp, ['1', '-', '0'], true) && strlen($kdProp) >= 2) {
+            $query->whereRaw('LEFT(CAST(kd_kec AS CHAR), 2) = ?', [$kdProp]);
+        }
+
+        $kecamatan = $query->orderBy('nm_kec')->limit(30)->get();
         return response()->json($kecamatan);
     }
     function create(Request $request)

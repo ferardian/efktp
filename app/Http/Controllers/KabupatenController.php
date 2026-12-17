@@ -12,7 +12,15 @@ class KabupatenController extends Controller
     use Track;
     function get(Request $request)
     {
-        $kabupaten = Kabupaten::where('nm_kab', 'like', "{$request->kabupaten}%")->get();
+        $term = trim((string) $request->kabupaten);
+        $query = Kabupaten::where('nm_kab', 'like', "%{$term}%");
+
+        $kdProp = trim((string) $request->kd_prop);
+        if ($kdProp !== '' && !in_array($kdProp, ['1', '-', '0'], true) && strlen($kdProp) >= 2) {
+            $query->whereRaw('LEFT(CAST(kd_kab AS CHAR), 2) = ?', [$kdProp]);
+        }
+
+        $kabupaten = $query->orderBy('nm_kab')->limit(30)->get();
         return response()->json($kabupaten);
     }
     function create(Request $request)
