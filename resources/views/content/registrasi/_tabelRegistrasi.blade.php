@@ -374,31 +374,34 @@
                         data: 'pasien',
                         render: (data, type, row, meta) => {
                             let badgeProlanis = '';
+                            const pillStyle = 'font-size: 0.6rem; padding: 1px 5px; line-height: 1.2; font-weight: 600; vertical-align: middle;';
+                            const iconStyle = 'font-size: 0.68rem; line-height: 1;';
                             const noPeserta = (data?.no_peserta && data.no_peserta !== '-' && data.no_peserta.trim() !== '') ? data.no_peserta : '';
                             if (data?.prolanis_prb) {
                                 if (data.prolanis_prb.is_prolanis) {
                                     const titleProl = data.prolanis_prb.prolanis && data.prolanis_prb.prolanis !== '1' ? ` (${data.prolanis_prb.prolanis})` : '';
-                                    badgeProlanis += `<span class="badge bg-danger text-white ms-1 cursor-pointer" style="font-size: 0.65rem; padding: 2px 5px;" title="Peserta Prolanis${titleProl}. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')">Prolanis</span>`;
+                                    badgeProlanis += `<span class="badge bg-danger-lt text-danger d-inline-flex align-items-center gap-1 cursor-pointer" style="${pillStyle}" title="Peserta Prolanis${titleProl}. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')">Prolanis</span>`;
                                 }
                                 if (data.prolanis_prb.is_prb) {
                                     const titlePrb = data.prolanis_prb.prb && data.prolanis_prb.prb !== '1' ? ` (${data.prolanis_prb.prb})` : '';
-                                    badgeProlanis += `<span class="badge bg-orange text-white ms-1 cursor-pointer" style="font-size: 0.65rem; padding: 2px 5px;" title="Peserta PRB${titlePrb}. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')">PRB</span>`;
+                                    badgeProlanis += `<span class="badge bg-orange-lt text-orange d-inline-flex align-items-center gap-1 cursor-pointer" style="${pillStyle}" title="Peserta PRB${titlePrb}. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')">PRB</span>`;
                                 }
                                 if (!data.prolanis_prb.is_prolanis && !data.prolanis_prb.is_prb) {
-                                    badgeProlanis += `<a href="javascript:void(0)" class="badge bg-secondary-lt text-secondary ms-1" style="font-size: 0.65rem; padding: 2px 5px; text-decoration: none;" title="Terverifikasi BPJS: Bukan peserta Prolanis/PRB. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')"><i class="ti ti-check me-1 text-success"></i>Non-Prolanis</a>`;
+                                    badgeProlanis += `<a href="javascript:void(0)" class="badge bg-secondary-lt text-secondary d-inline-flex align-items-center gap-1 text-decoration-none" style="${pillStyle}" title="Terverifikasi BPJS: Bukan peserta Prolanis/PRB. Klik untuk cek ulang" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')"><i class="ti ti-check text-success" style="${iconStyle}"></i><span>Non-Prolanis</span></a>`;
                                 }
                             } else if (noPeserta) {
-                                badgeProlanis += `<a href="javascript:void(0)" class="badge bg-primary-lt text-primary ms-1" style="font-size: 0.65rem; padding: 2px 5px; text-decoration: none;" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')" title="Klik untuk cek status Prolanis/PRB pasien ini"><i class="ti ti-refresh me-1"></i>Cek BPJS</a>`;
+                                badgeProlanis += `<a href="javascript:void(0)" class="badge bg-primary-lt text-primary d-inline-flex align-items-center gap-1 text-decoration-none" style="${pillStyle}" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')" title="Klik untuk cek status Prolanis/PRB pasien ini"><i class="ti ti-refresh" style="${iconStyle}"></i><span>Cek BPJS</span></a>`;
                             }
                             let badgeSumber = '';
                             if (row.sumber_antrean === 'MJKN') {
-                                badgeSumber = `<span class="badge bg-purple text-white ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Aplikasi Mobile JKN"><i class="ti ti-device-mobile me-1"></i>MJKN</span>`;
+                                badgeSumber = `<span class="badge bg-purple-lt text-purple d-inline-flex align-items-center gap-1 ms-1" style="${pillStyle}" title="Pendaftaran dari Aplikasi Mobile JKN"><i class="ti ti-device-mobile" style="${iconStyle}"></i><span>MJKN</span></span>`;
                             } else if (row.sumber_antrean === 'APM') {
-                                badgeSumber = `<span class="badge bg-azure-lt text-azure ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Anjungan Mandiri (Non-MJKN)"><i class="ti ti-device-desktop me-1"></i>APM</span>`;
+                                badgeSumber = `<span class="badge bg-azure-lt text-azure d-inline-flex align-items-center gap-1 ms-1" style="${pillStyle}" title="Pendaftaran dari Anjungan Mandiri (Non-MJKN)"><i class="ti ti-device-desktop" style="${iconStyle}"></i><span>APM</span></span>`;
                             } else if (row.sumber_antrean === 'LOKET') {
-                                badgeSumber = `<span class="badge bg-secondary-lt text-secondary ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Loket (Non-MJKN)">Non-MJKN</span>`;
+                                badgeSumber = `<span class="badge bg-secondary-lt text-secondary d-inline-flex align-items-center ms-1" style="${pillStyle}" title="Pendaftaran dari Loket (Non-MJKN)">Non-MJKN</span>`;
                             }
-                            return `<span class="text-muted" style="font-style:italic">${row.no_rawat}</span> <br/> ${data?.nm_pasien} (${data?.jk}) ${badgeSumber}${badgeProlanis}`;
+                            const badgesRow = badgeProlanis ? `<div class="d-flex flex-wrap align-items-center gap-1 mt-1">${badgeProlanis}</div>` : '';
+                            return `<div class="d-flex align-items-center flex-wrap gap-1"><span class="text-muted fst-italic" style="font-size: 0.76rem;">${row.no_rawat}</span>${badgeSumber}</div><div class="fw-medium">${data?.nm_pasien} (${data?.jk})</div>${badgesRow}`;
                         }
                     },
                     {
