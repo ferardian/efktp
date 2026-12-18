@@ -164,6 +164,10 @@
             loadTabelRegistrasi(tglAwal, tglAkhir, selectFilterStts.val(), selectFilterDokter.val(), selectFilterPoli.val());
         })
 
+        $('#filterSumberAntrean').on('change', () => {
+            $('#btnFilterRegistrasi').trigger('click');
+        });
+
         function loadTabelRegistrasi(tglAwal = '', tglAkhir = '', stts = '', dokter = '', poli = '', prioritasBelum = null) {
             if (prioritasBelum === null) {
                 prioritasBelum = $('#checkPrioritasBelum').is(':checked');
@@ -190,6 +194,7 @@
                         dokter: dokter,
                         poli: poli,
                         prioritas_belum: prioritasBelum ? 1 : 0,
+                        sumber_antrean: $('#filterSumberAntrean').val() || '',
                     },
                 },
                 createdRow: (row, data, index) => {
@@ -385,7 +390,15 @@
                             } else if (noPeserta) {
                                 badgeProlanis += `<a href="javascript:void(0)" class="badge bg-primary-lt text-primary ms-1" style="font-size: 0.65rem; padding: 2px 5px; text-decoration: none;" onclick="syncProlanisSingle(event, '${noPeserta}', '${row.no_rawat}')" title="Klik untuk cek status Prolanis/PRB pasien ini"><i class="ti ti-refresh me-1"></i>Cek BPJS</a>`;
                             }
-                            return `<span class="text-muted" style="font-style:italic">${row.no_rawat}</span> <br/> ${data?.nm_pasien} (${data?.jk}) ${badgeProlanis}`;
+                            let badgeSumber = '';
+                            if (row.sumber_antrean === 'MJKN') {
+                                badgeSumber = `<span class="badge bg-purple text-white ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Aplikasi Mobile JKN"><i class="ti ti-device-mobile me-1"></i>MJKN</span>`;
+                            } else if (row.sumber_antrean === 'APM') {
+                                badgeSumber = `<span class="badge bg-azure-lt text-azure ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Anjungan Mandiri (Non-MJKN)"><i class="ti ti-device-desktop me-1"></i>APM</span>`;
+                            } else if (row.sumber_antrean === 'LOKET') {
+                                badgeSumber = `<span class="badge bg-secondary-lt text-secondary ms-1" style="font-size: 0.65rem; padding: 2px 5px;" title="Pendaftaran dari Loket (Non-MJKN)">Non-MJKN</span>`;
+                            }
+                            return `<span class="text-muted" style="font-style:italic">${row.no_rawat}</span> <br/> ${data?.nm_pasien} (${data?.jk}) ${badgeSumber}${badgeProlanis}`;
                         }
                     },
                     {

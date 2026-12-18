@@ -144,6 +144,10 @@ class AntrianService extends AntrianClient
 
             if ($code === 200) {
                 \Illuminate\Support\Facades\Cache::put($cacheKey, true, now()->addDays(2));
+                if (\Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber')) {
+                    \App\Models\EfktpAntreanSumber::where('no_rawat', $noRawat)
+                        ->update(['antrean_panggil_sent' => true]);
+                }
             }
 
             return [

@@ -440,6 +440,13 @@ class AnjunganController extends Controller
 
             $regPeriksa = RegPeriksa::create($regData);
 
+            if (\Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber')) {
+                \App\Models\EfktpAntreanSumber::updateOrCreate(
+                    ['no_rawat' => $regData['no_rawat']],
+                    ['sumber' => 'APM']
+                );
+            }
+
             // Update umur pasien di master pasien
             $pasien->update(['umur' => "{$umurTh} Th"]);
 
@@ -482,6 +489,11 @@ class AnjunganController extends Controller
 
                         $antrolRes = $antrianService->add($antrianPayload);
                         Log::info('APM BPJS Antrol Response: ' . json_encode($antrolRes));
+                        $antrolCode = (int) ($antrolRes['metadata']['code'] ?? $antrolRes['metaData']['code'] ?? 0);
+                        if ($antrolCode === 200 && \Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber')) {
+                            \App\Models\EfktpAntreanSumber::where('no_rawat', $regData['no_rawat'])
+                                ->update(['antrean_add_sent' => true]);
+                        }
                     } catch (\Throwable $e) {
                         Log::warning('APM Antrol BPJS Warning: ' . $e->getMessage());
                     }

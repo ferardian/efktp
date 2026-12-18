@@ -61,6 +61,9 @@ class RegPeriksaController extends Controller
 				return $q->select('no_rawat', 'no_pernyataan', 'pernyataan');
 			},
 		];
+		if (config('bpjs.antrian.enabled', false) && \Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber')) {
+			$this->relation[] = 'antreanSumber';
+		}
 	}
 
 	function setNoReg(Request $request): string
@@ -169,6 +172,42 @@ class RegPeriksaController extends Controller
 			$regPeriksa = $regPeriksa->where('kd_poli', $req->poli);
 		}
 
+		$antrianActive = config('bpjs.antrian.enabled', false) && \Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber');
+		$startedAtDate = null;
+		$mjknNoRawats = [];
+		$hasMjknTable = false;
+
+		if ($antrianActive) {
+			$startedAtDate = DB::table('efktp_antrean_sumber')->min(DB::raw('DATE(created_at)')) ?: date('Y-m-d');
+			$hasMjknTable = \Illuminate\Support\Facades\Schema::hasTable('referensi_mobilejkn_bpjs');
+			if ($hasMjknTable) {
+				$mjknNoRawats = DB::table('referensi_mobilejkn_bpjs')
+					->whereBetween('tanggalperiksa', [$tglAwal, $tglAkhir])
+					->whereNotNull('no_rawat')
+					->pluck('no_rawat')
+					->flip()
+					->all();
+			}
+
+			if ($req->sumber_antrean === 'MJKN') {
+				$regPeriksa->where(function ($q) use ($hasMjknTable, $startedAtDate) {
+					$q->whereHas('antreanSumber', fn ($sq) => $sq->where('sumber', 'MJKN'))
+					  ->orWhere(function ($sub) use ($startedAtDate) {
+						  $sub->where('tgl_registrasi', '>=', $startedAtDate)
+							  ->whereDoesntHave('antreanSumber')
+							  ->whereHas('penjab', fn ($pq) => $pq->where('png_jawab', 'like', '%BPJS%'));
+					  });
+					if ($hasMjknTable) {
+						$q->orWhereIn('no_rawat', function ($sub) {
+							$sub->select('no_rawat')->from('referensi_mobilejkn_bpjs')->whereNotNull('no_rawat');
+						});
+					}
+				});
+			} elseif ($req->sumber_antrean === 'NON_MJKN') {
+				$regPeriksa->whereHas('antreanSumber', fn ($sq) => $sq->whereIn('sumber', ['LOKET', 'APM']));
+			}
+		}
+
 		if ($req->dataTable) {
 			$regPeriksa = $regPeriksa->withCount([
 				'persetujuanPenolakanTindakan',
@@ -235,6 +274,22 @@ class RegPeriksaController extends Controller
 					->orderBy('tgl_registrasi', 'DESC')
 					->orderBy('no_reg', 'ASC')
 					->orderBy('jam_reg', 'ASC');
+				});
+			}
+
+			if ($antrianActive) {
+				$dt->addColumn('sumber_antrean', function ($row) use ($mjknNoRawats, $startedAtDate) {
+					if ($row->antreanSumber) {
+						return $row->antreanSumber->sumber;
+					}
+					if (isset($mjknNoRawats[$row->no_rawat])) {
+						return 'MJKN';
+					}
+					$isBpjs = str_contains(strtoupper($row->penjab->png_jawab ?? ''), 'BPJS');
+					if ($isBpjs && $row->tgl_registrasi >= $startedAtDate) {
+						return 'MJKN';
+					}
+					return null;
 				});
 			}
 
@@ -434,6 +489,13 @@ class RegPeriksaController extends Controller
 		try {
 			$regPeriksa = RegPeriksa::create($data);
 			$this->insertSql(new RegPeriksa(), $data);
+
+			if (\Illuminate\Support\Facades\Schema::hasTable('efktp_antrean_sumber')) {
+				\App\Models\EfktpAntreanSumber::updateOrCreate(
+					['no_rawat' => $data['no_rawat']],
+					['sumber' => 'LOKET']
+				);
+			}
 
 			Pasien::where('no_rkm_medis', $request->no_rkm_medis)
 				->update(['umur' => $request->umur]);

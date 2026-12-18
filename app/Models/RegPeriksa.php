@@ -182,6 +182,11 @@ class RegPeriksa extends Model
 		return $this->hasMany(\App\Models\PersetujuanPenolakanRujukan::class, 'no_rawat', 'no_rawat');
 	}
 
+	public function antreanSumber()
+	{
+		return $this->hasOne(\App\Models\EfktpAntreanSumber::class, 'no_rawat', 'no_rawat');
+	}
+
 	public function scopeMaxByTanggal($query, string|null $tanggal)
 	{
 		$tanggal = $tanggal ? $tanggal : now()->format('Y-m-d');
