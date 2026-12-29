@@ -6,7 +6,7 @@
     <style>
         @page {
             size: 58mm auto;
-            margin: 3px 4px;
+            margin: 2px 2px 2px 0px;
         }
         * {
             box-sizing: border-box;
@@ -14,7 +14,7 @@
         }
         body {
             margin: 0;
-            padding: 2px;
+            padding: 0;
             font-size: 8px;
             line-height: 1.25;
             color: #000;
