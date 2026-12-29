@@ -221,6 +221,19 @@ class ResepObatController extends Controller
 			?? \App\Models\PcareObatDiberikan::where('no_rawat', $resepObat->no_rawat)->whereNotNull('noKunjungan')->where('noKunjungan', '!=', '')->value('noKunjungan');
 
 		$setting = Setting::first();
+		$model = $request->query('model', 'standar');
+
+		if ($model === 'pos58') {
+			$pdf = PDF::loadView('content.print.resepPos58', [
+				'data' => $resepObat,
+				'setting' => $setting,
+				'noKunjungan' => $noKunjungan,
+			])
+				->setPaper([0, 0, 164.4, 567.00])
+				->setOptions(['defaultFont' => 'sans-serif', 'isRemoteEnabled' => true]);
+			return $pdf->stream('cetak-resep-58mm.pdf');
+		}
+
 		$pdf = PDF::loadView('content.print.resep', [
 			'data' => $resepObat,
 			'setting' => $setting,
